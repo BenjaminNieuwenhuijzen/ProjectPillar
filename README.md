@@ -2,7 +2,7 @@
 
 Pillar is een kantoorsuite die volledig in de browser draait: drie apps onder één dak, zonder installatie en zonder account.
 
-**Demo:** https://benjaminnieuwenhuijzen.github.io/ProjectPillar/
+**Demo:** https://benjaminnieuwenhuijzen.github.io/ProjectPillar/ (bereikbaar zodra GitHub Pages aanstaat, zie [Demo publiceren](#demo-publiceren))
 
 | App | Waarvoor | Wat kan het in V1 |
 | --- | --- | --- |
@@ -16,6 +16,16 @@ Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur
 
 - Pillar is een statische site: gewone HTML, CSS en JavaScript, zonder bouwstap en zonder externe bibliotheken.
 - Bestanden worden bewaard in de opslag van je browser (`localStorage`). Ze verlaten je apparaat niet, maar staan dus ook alleen in die ene browser. Gebruik **Bestand → Downloaden als Pillar-bestand** om een bestand te bewaren of naar een ander apparaat mee te nemen.
+
+## Demo publiceren
+
+De demo draait op GitHub Pages. Dat zet je één keer aan in de repository:
+
+1. Ga naar **Settings → Pages**.
+2. Kies bij **Source** voor **Deploy from a branch**.
+3. Kies de branch waarop Pillar staat en de map **/ (root)**, en klik op **Save**.
+
+Na ongeveer een minuut staat de demo op het adres hierboven. Elke push naar die branch werkt de demo automatisch bij.
 
 ## Lokaal draaien
 
