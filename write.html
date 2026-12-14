@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Write</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/write.css">
+</head>
+<body class="app app-write">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Opmaak">
+    <button class="tb-btn" type="button" data-cmd="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
+    <button class="tb-btn" type="button" data-cmd="redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
+    <span class="tb-sep"></span>
+    <select class="tb-select" id="sel-block" title="Alineastijl" aria-label="Alineastijl">
+      <option value="p">Normale tekst</option>
+      <option value="h1">Titel</option>
+      <option value="h2">Kop 1</option>
+      <option value="h3">Kop 2</option>
+      <option value="h4">Kop 3</option>
+      <option value="blockquote">Citaat</option>
+      <option value="pre">Code</option>
+    </select>
+    <select class="tb-select" id="sel-font" title="Lettertype" aria-label="Lettertype">
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+      <option value="Garamond, 'Palatino Linotype', serif">Garamond</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+      <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+      <option value="Tahoma, sans-serif">Tahoma</option>
+      <option value="'Courier New', Courier, monospace">Courier New</option>
+    </select>
+    <select class="tb-select" id="sel-size" title="Tekengrootte" aria-label="Tekengrootte"></select>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" data-cmd="bold" title="Vet (Ctrl+B)" aria-label="Vet"><span class="glyph" style="font-weight:700">B</span></button>
+    <button class="tb-btn" type="button" data-cmd="italic" title="Cursief (Ctrl+I)" aria-label="Cursief"><span class="glyph" style="font-style:italic">I</span></button>
+    <button class="tb-btn" type="button" data-cmd="underline" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><span class="glyph" style="text-decoration:underline">U</span></button>
+    <button class="tb-btn" type="button" data-cmd="strikeThrough" title="Doorhalen" aria-label="Doorhalen"><span class="glyph" style="text-decoration:line-through">S</span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-color" title="Tekstkleur" aria-label="Tekstkleur"><span class="glyph">A</span><span class="bar"></span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-hilite" title="Markeerkleur" aria-label="Markeerkleur"><span class="glyph" style="background:#fbedc4;padding:0 3px;border-radius:2px">a</span><span class="bar"></span></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" data-cmd="justifyLeft" title="Links uitlijnen" aria-label="Links uitlijnen"><i data-icon="alignLeft"></i></button>
+    <button class="tb-btn" type="button" data-cmd="justifyCenter" title="Centreren" aria-label="Centreren"><i data-icon="alignCenter"></i></button>
+    <button class="tb-btn" type="button" data-cmd="justifyRight" title="Rechts uitlijnen" aria-label="Rechts uitlijnen"><i data-icon="alignRight"></i></button>
+    <button class="tb-btn" type="button" data-cmd="justifyFull" title="Uitvullen" aria-label="Uitvullen"><i data-icon="alignJustify"></i></button>
+    <select class="tb-select" id="sel-spacing" title="Regelafstand" aria-label="Regelafstand">
+      <option value="">Regelafstand</option>
+      <option value="1">1,0</option>
+      <option value="1.15">1,15</option>
+      <option value="1.5">1,5</option>
+      <option value="2">2,0</option>
+    </select>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" data-cmd="insertUnorderedList" title="Opsommingstekens" aria-label="Opsommingstekens"><i data-icon="listUl"></i></button>
+    <button class="tb-btn" type="button" data-cmd="insertOrderedList" title="Genummerde lijst" aria-label="Genummerde lijst"><i data-icon="listOl"></i></button>
+    <button class="tb-btn" type="button" data-cmd="outdent" title="Inspringing verkleinen" aria-label="Inspringing verkleinen"><i data-icon="outdent"></i></button>
+    <button class="tb-btn" type="button" data-cmd="indent" title="Inspringing vergroten" aria-label="Inspringing vergroten"><i data-icon="indent"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-link" title="Koppeling invoegen (Ctrl+K)" aria-label="Koppeling invoegen"><i data-icon="link"></i></button>
+    <button class="tb-btn" type="button" id="btn-image" title="Afbeelding invoegen" aria-label="Afbeelding invoegen"><i data-icon="image"></i></button>
+    <button class="tb-btn" type="button" id="btn-table" title="Tabel invoegen" aria-label="Tabel invoegen"><i data-icon="table"></i></button>
+    <button class="tb-btn" type="button" data-cmd="insertHorizontalRule" title="Horizontale lijn" aria-label="Horizontale lijn"><i data-icon="hr"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" data-cmd="removeFormat" title="Opmaak wissen" aria-label="Opmaak wissen"><i data-icon="clear"></i></button>
+  </div>
+
+  <div class="toolbar subbar" id="tablebar" hidden role="toolbar" aria-label="Tabel">
+    <span class="tb-label">Tabel</span>
+    <button class="tb-btn txt" type="button" data-table="rowAbove">Rij erboven</button>
+    <button class="tb-btn txt" type="button" data-table="rowBelow">Rij eronder</button>
+    <button class="tb-btn txt" type="button" data-table="colLeft">Kolom links</button>
+    <button class="tb-btn txt" type="button" data-table="colRight">Kolom rechts</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" data-table="delRow">Rij verwijderen</button>
+    <button class="tb-btn txt" type="button" data-table="delCol">Kolom verwijderen</button>
+    <button class="tb-btn txt" type="button" data-table="delTable">Tabel verwijderen</button>
+  </div>
+
+  <main class="workspace" id="workspace">
+    <div class="findbar" id="findbar" hidden>
+      <input type="text" id="find-text" placeholder="Zoeken" aria-label="Zoeken">
+      <input type="text" id="find-replace" placeholder="Vervangen door" aria-label="Vervangen door">
+      <button class="btn" type="button" id="find-next">Volgende</button>
+      <button class="btn" type="button" id="find-all">Alles vervangen</button>
+      <button class="tb-btn" type="button" id="find-close" title="Sluiten" aria-label="Zoeken sluiten"><i data-icon="x"></i></button>
+    </div>
+    <div class="imgbar" id="imgbar" hidden>
+      <button type="button" data-w="25%">25%</button>
+      <button type="button" data-w="50%">50%</button>
+      <button type="button" data-w="75%">75%</button>
+      <button type="button" data-w="100%">100%</button>
+      <button type="button" data-w="">Origineel</button>
+      <button type="button" data-del="1" title="Afbeelding verwijderen">Verwijderen</button>
+    </div>
+    <div class="zoomer" id="zoomer">
+      <div class="page" id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Documentinhoud"></div>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span id="st-words"></span>
+    <span id="st-chars"></span>
+    <span class="spacer"></span>
+    <label>Zoom
+      <select id="sel-zoom" aria-label="Zoom">
+        <option value="0.75">75%</option>
+        <option value="0.9">90%</option>
+        <option value="1" selected>100%</option>
+        <option value="1.25">125%</option>
+        <option value="1.5">150%</option>
+      </select>
+    </label>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/write.js"></script>
+</body>
+</html>

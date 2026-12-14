@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Sheets</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/sheets.css">
+</head>
+<body class="app app-sheets">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Opmaak">
+    <button class="tb-btn" type="button" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
+    <button class="tb-btn" type="button" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
+    <span class="tb-sep"></span>
+    <select class="tb-select" id="sel-format" title="Getalnotatie" aria-label="Getalnotatie">
+      <option value="">Standaard</option>
+      <option value="number">Getal</option>
+      <option value="currency">Valuta (€)</option>
+      <option value="percent">Procent</option>
+      <option value="date">Datum</option>
+      <option value="text">Tekst</option>
+    </select>
+    <button class="tb-btn txt" type="button" id="btn-dec-less" title="Minder decimalen" aria-label="Minder decimalen">,0</button>
+    <button class="tb-btn txt" type="button" id="btn-dec-more" title="Meer decimalen" aria-label="Meer decimalen">,00</button>
+    <span class="tb-sep"></span>
+    <select class="tb-select" id="sel-size" title="Tekengrootte" aria-label="Tekengrootte"></select>
+    <button class="tb-btn" type="button" data-style="b" title="Vet (Ctrl+B)" aria-label="Vet"><span class="glyph" style="font-weight:700">B</span></button>
+    <button class="tb-btn" type="button" data-style="i" title="Cursief (Ctrl+I)" aria-label="Cursief"><span class="glyph" style="font-style:italic">I</span></button>
+    <button class="tb-btn" type="button" data-style="u" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><span class="glyph" style="text-decoration:underline">U</span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-color" title="Tekstkleur" aria-label="Tekstkleur"><span class="glyph">A</span><span class="bar"></span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-fill" title="Opvulkleur" aria-label="Opvulkleur"><span class="glyph" style="font-size:12px">▦</span><span class="bar"></span></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" data-align="left" title="Links uitlijnen" aria-label="Links uitlijnen"><i data-icon="alignLeft"></i></button>
+    <button class="tb-btn" type="button" data-align="center" title="Centreren" aria-label="Centreren"><i data-icon="alignCenter"></i></button>
+    <button class="tb-btn" type="button" data-align="right" title="Rechts uitlijnen" aria-label="Rechts uitlijnen"><i data-icon="alignRight"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" id="btn-sum" title="Som van de cellen erboven of links invoegen">Σ Som</button>
+    <button class="tb-btn" type="button" id="btn-sort-asc" title="Sorteren van A naar Z" aria-label="Sorteren van A naar Z"><i data-icon="sort"></i></button>
+    <button class="tb-btn txt" type="button" id="btn-functions" title="Overzicht van functies"><i data-icon="fx"></i>Functies</button>
+  </div>
+
+  <div class="fbar">
+    <input id="namebox" type="text" aria-label="Celadres" spellcheck="false" autocomplete="off">
+    <span class="fx" aria-hidden="true">fx</span>
+    <input id="fbar-input" type="text" aria-label="Formulebalk" spellcheck="false" autocomplete="off">
+  </div>
+
+  <div class="grid-wrap" id="wrap" tabindex="0">
+    <table id="grid" role="grid" aria-label="Werkblad"></table>
+    <div class="sel-range" id="sel-range"><div class="fill-handle" id="fill-handle" title="Sleep om door te voeren"></div></div>
+    <div class="sel-active" id="sel-active"></div>
+    <div class="fill-preview" id="fill-preview" hidden></div>
+    <input class="cell-editor" id="cell-editor" type="text" hidden spellcheck="false" autocomplete="off" aria-label="Cel bewerken">
+    <button class="grow" id="btn-grow" type="button">+ 100 rijen toevoegen</button>
+  </div>
+
+  <footer class="sheetbar">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Werkbladen"></div>
+    <button class="tb-btn" type="button" id="btn-add-sheet" title="Blad toevoegen" aria-label="Blad toevoegen"><i data-icon="plus"></i></button>
+    <span class="spacer"></span>
+    <span id="stats" aria-live="polite"></span>
+  </footer>
+
+  <div id="print-area"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/formula.js"></script>
+  <script src="js/sheets.js"></script>
+</body>
+</html>

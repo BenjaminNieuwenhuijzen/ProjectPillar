@@ -1,0 +1,96 @@
+/* Pillar — startpagina */
+body.hub { min-height: 100%; display: flex; flex-direction: column; background: var(--stone-1); }
+
+.hub-top {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px clamp(16px, 4vw, 48px);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-mark {
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 9px; background: var(--ink); color: var(--stone-0);
+}
+.brand-mark svg { width: 21px; height: 21px; }
+.brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: 0.01em; }
+.badge {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; background: var(--stone-2); color: var(--ink-2);
+}
+
+.hub-main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 48px; }
+
+.hero { padding: clamp(28px, 6vw, 64px) 0 clamp(24px, 4vw, 40px); max-width: 640px; }
+.hero h1 {
+  margin: 0 0 14px; font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(36px, 6vw, 60px); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance;
+}
+.hero p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 54ch; }
+
+/* De drie zuilen: kapiteel, schacht, voet */
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2.4vw, 28px); align-items: stretch; }
+.pillar { --app: var(--ink); display: flex; flex-direction: column; }
+.pillar[data-type="write"] { --app: var(--write); }
+.pillar[data-type="sheets"] { --app: var(--sheets); }
+.pillar[data-type="slides"] { --app: var(--slides); }
+.pillar-cap, .pillar-base { height: 12px; border-radius: 4px; background: var(--app); }
+.pillar-base { background: var(--stone-3); }
+.pillar-shaft {
+  flex: 1; display: flex; flex-direction: column; gap: 10px;
+  margin: 0 10px; padding: 22px 20px 20px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), rgba(29, 28, 34, 0.035) calc(25% - 1px) 25%),
+    var(--stone-0);
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+}
+.pillar-icon {
+  width: 42px; height: 42px; border-radius: 11px; background: var(--app); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.pillar-icon svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.pillar h2 { margin: 4px 0 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+.pillar h2 small { display: block; font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--app); margin-bottom: 2px; }
+.pillar p { margin: 0; color: var(--ink-2); min-height: 3.9em; }
+.pillar .btn.primary { align-self: flex-start; height: 36px; padding: 0 14px; margin-top: 4px; text-decoration: none; }
+.tpl-head { margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.tpl-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpl {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--stone-3); background: #fff;
+  color: var(--ink); text-decoration: none; font-size: 13px;
+}
+.tpl:hover { border-color: var(--app); color: var(--app); }
+
+/* Recente bestanden */
+.recent { margin-top: clamp(36px, 6vw, 64px); }
+.recent-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.recent-head h2 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+.filters { display: flex; gap: 4px; }
+.chip { border: 1px solid transparent; background: transparent; padding: 4px 11px; border-radius: 999px; color: var(--ink-2); font-size: 13px; }
+.chip:hover { background: var(--stone-2); }
+.chip.on { background: var(--ink); color: #fff; }
+.search { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--stone-3); border-radius: var(--radius); background: #fff; color: var(--ink-3); }
+.search input { border: 0; outline: 0; background: transparent; width: 180px; color: var(--ink); }
+.search:focus-within { border-color: var(--ink); }
+
+.doc-list { background: var(--stone-0); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.doc-row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.doc-row:last-child { border-bottom: 0; }
+.doc-row:hover { background: #fff; }
+.doc-badge { width: 32px; height: 32px; border-radius: 8px; color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.doc-badge svg { width: 17px; height: 17px; }
+.doc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-kind { font-size: 12px; color: var(--ink-3); }
+.doc-main { flex: 1; min-width: 0; }
+.doc-time { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.doc-more { border: 0; background: transparent; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.doc-more:hover { background: var(--stone-2); }
+.empty { padding: 36px 20px; text-align: center; color: var(--ink-2); }
+.empty strong { display: block; font-family: var(--font-display); font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+
+.hub-foot { padding: 18px clamp(16px, 4vw, 48px) 26px; font-size: 12px; color: var(--ink-3); text-align: center; }
+
+@media (max-width: 820px) {
+  .pillars { grid-template-columns: 1fr; }
+  .pillar p { min-height: 0; }
+  .search input { width: 120px; }
+  .doc-time { display: none; }
+}

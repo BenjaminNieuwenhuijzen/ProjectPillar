@@ -1,0 +1,173 @@
+/* Pillar — startpagina: apps, sjablonen en recente bestanden */
+(function () {
+  'use strict';
+  const P = Pillar;
+  const el = P.el;
+
+  const APPS = [
+    {
+      type: 'write', icon: 'text', kind: 'Documenten',
+      desc: 'Brieven, verslagen en notities met koppen, lijsten, tabellen en afbeeldingen.',
+      newLabel: 'Nieuw document',
+      templates: [['brief', 'Brief'], ['notulen', 'Notulen'], ['verslag', 'Verslag']],
+    },
+    {
+      type: 'sheets', icon: 'table', kind: 'Spreadsheets',
+      desc: 'Rekenbladen met formules, opmaak, meerdere bladen en import en export van CSV.',
+      newLabel: 'Nieuwe spreadsheet',
+      templates: [['begroting', 'Begroting'], ['urenstaat', 'Urenstaat'], ['factuur', 'Factuur']],
+    },
+    {
+      type: 'slides', icon: 'play', kind: 'Presentaties',
+      desc: 'Dia’s met tekst, vormen en afbeeldingen, thema’s en een presentatiemodus.',
+      newLabel: 'Nieuwe presentatie',
+      templates: [['pitch', 'Pitch'], ['update', 'Projectupdate']],
+    },
+  ];
+  const ICON = { write: 'text', sheets: 'table', slides: 'play' };
+
+  document.getElementById('brand-mark').innerHTML = P.logo();
+  P.hydrateIcons();
+
+  /* ---------- De drie zuilen ---------- */
+  const pillars = document.getElementById('pillars');
+  for (const a of APPS) {
+    const app = P.APPS[a.type];
+    pillars.append(
+      el('article', { class: 'pillar', 'data-type': a.type },
+        el('div', { class: 'pillar-cap' }),
+        el('div', { class: 'pillar-shaft' },
+          el('div', { class: 'pillar-icon', html: P.icon(a.icon) }),
+          el('h2', null, el('small', { text: a.kind }), 'Pillar ' + app.name),
+          el('p', { text: a.desc }),
+          el('a', { class: 'btn primary', href: app.page, html: P.icon('plus') }, a.newLabel),
+          el('div', { class: 'tpl-head', text: 'Of begin met een sjabloon' }),
+          el('div', { class: 'tpl-list' },
+            a.templates.map(([key, label]) => el('a', { class: 'tpl', href: app.page + '?template=' + key, text: label }))
+          )
+        ),
+        el('div', { class: 'pillar-base' })
+      )
+    );
+  }
+
+  /* ---------- Recente bestanden ---------- */
+  const list = document.getElementById('doc-list');
+  const filters = document.getElementById('filters');
+  const search = document.getElementById('q');
+  let filter = 'all';
+
+  for (const [key, label] of [['all', 'Alles'], ['write', 'Write'], ['sheets', 'Sheets'], ['slides', 'Slides']]) {
+    filters.append(
+      el('button', {
+        type: 'button', class: 'chip' + (key === 'all' ? ' on' : ''), text: label, 'data-key': key, 'aria-pressed': String(key === 'all'),
+        onclick: () => {
+          filter = key;
+          filters.querySelectorAll('.chip').forEach((c) => {
+            c.classList.toggle('on', c.dataset.key === key);
+            c.setAttribute('aria-pressed', String(c.dataset.key === key));
+          });
+          render();
+        },
+      })
+    );
+  }
+  search.addEventListener('input', render);
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const all = P.store.index();
+    const docs = all
+      .filter((d) => P.APPS[d.type] && (filter === 'all' || d.type === filter) && (!q || d.title.toLowerCase().includes(q)))
+      .sort((a, b) => b.updated - a.updated);
+    list.textContent = '';
+    if (!docs.length) {
+      list.append(
+        el('div', { class: 'empty' },
+          el('strong', { text: all.length ? 'Geen bestanden gevonden' : 'Nog geen bestanden' }),
+          all.length ? 'Pas je zoekopdracht of filter aan.' : 'Kies hierboven een app of sjabloon om te beginnen.'
+        )
+      );
+      return;
+    }
+    for (const d of docs) {
+      const app = P.APPS[d.type];
+      const more = el('button', { type: 'button', class: 'doc-more', title: 'Meer acties', 'aria-label': 'Meer acties voor ' + d.title, html: P.icon('more') });
+      more.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const r = more.getBoundingClientRect();
+        P.showMenu(actions(d), r.left, r.bottom + 4, more);
+      });
+      list.append(
+        el('a', { class: 'doc-row', href: P.urlFor(d) },
+          el('span', { class: 'doc-badge', style: { background: app.color }, html: P.icon(ICON[d.type]) }),
+          el('span', { class: 'doc-main' },
+            el('div', { class: 'doc-name', text: d.title }),
+            el('div', { class: 'doc-kind', text: app.kind + ' · Pillar ' + app.name })
+          ),
+          el('span', { class: 'doc-time', text: 'Bewerkt ' + P.timeAgo(d.updated) }),
+          more
+        )
+      );
+    }
+  }
+
+  function actions(d) {
+    return [
+      { label: 'Openen', icon: 'file', action: () => (location.href = P.urlFor(d)) },
+      {
+        label: 'Naam wijzigen', icon: 'edit',
+        action: async () => {
+          const name = await P.prompt({ title: 'Naam wijzigen', label: 'Bestandsnaam', value: d.title, okLabel: 'Opslaan' });
+          if (name == null || !name.trim()) return;
+          const doc = P.store.get(d.id);
+          if (!doc) return;
+          doc.title = name.trim().slice(0, 120);
+          P.store.save(doc);
+          render();
+        },
+      },
+      {
+        label: 'Kopie maken', icon: 'copy',
+        action: () => {
+          P.store.duplicate(d.id);
+          render();
+        },
+      },
+      {
+        label: 'Downloaden (.pillar)', icon: 'download',
+        action: () => {
+          const doc = P.store.get(d.id);
+          if (doc) P.exportPillarFile(doc);
+        },
+      },
+      '-',
+      {
+        label: 'Verwijderen', icon: 'trash', danger: true,
+        action: async () => {
+          const ok = await P.confirm({
+            title: 'Bestand verwijderen?',
+            text: '“' + d.title + '” wordt definitief uit deze browser verwijderd.',
+            okLabel: 'Verwijderen', danger: true,
+          });
+          if (!ok) return;
+          P.store.remove(d.id);
+          render();
+          P.toast('Bestand verwijderd');
+        },
+      },
+    ];
+  }
+
+  document.getElementById('btn-open').addEventListener('click', async () => {
+    const f = await P.pickFile('.pillar,application/json');
+    if (!f) return;
+    const d = await P.importPillarFile(f);
+    if (d) location.href = P.urlFor(d);
+  });
+
+  window.addEventListener('pageshow', render);
+  window.addEventListener('storage', render);
+  render();
+})();

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Slides</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/slides.css">
+</head>
+<body class="app app-slides">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Opmaak">
+    <button class="tb-btn" type="button" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
+    <button class="tb-btn" type="button" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" id="btn-new-slide" title="Nieuwe dia (Ctrl+M)"><i data-icon="plus"></i>Dia</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" id="btn-text" title="Tekstvak invoegen"><i data-icon="text"></i>Tekst</button>
+    <button class="tb-btn txt" type="button" id="btn-shape" title="Vorm invoegen"><i data-icon="shapes"></i>Vorm</button>
+    <button class="tb-btn txt" type="button" id="btn-image" title="Afbeelding invoegen"><i data-icon="image"></i>Afbeelding</button>
+    <span class="tb-sep"></span>
+    <span class="tb-group" id="grp-text">
+      <select class="tb-select" id="sel-font" title="Lettertype" aria-label="Lettertype">
+        <option value="">Themalettertype</option>
+        <option value="arial">Arial</option>
+        <option value="georgia">Georgia</option>
+        <option value="times">Times New Roman</option>
+        <option value="verdana">Verdana</option>
+        <option value="trebuchet">Trebuchet</option>
+        <option value="courier">Courier New</option>
+      </select>
+      <select class="tb-select" id="sel-size" title="Tekengrootte" aria-label="Tekengrootte"></select>
+      <button class="tb-btn" type="button" data-style="b" title="Vet (Ctrl+B)" aria-label="Vet"><span class="glyph" style="font-weight:700">B</span></button>
+      <button class="tb-btn" type="button" data-style="i" title="Cursief (Ctrl+I)" aria-label="Cursief"><span class="glyph" style="font-style:italic">I</span></button>
+      <button class="tb-btn" type="button" data-style="u" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><span class="glyph" style="text-decoration:underline">U</span></button>
+      <button class="tb-btn tb-color" type="button" id="btn-color" title="Tekstkleur" aria-label="Tekstkleur"><span class="glyph">A</span><span class="bar"></span></button>
+      <button class="tb-btn" type="button" data-align="left" title="Links uitlijnen" aria-label="Links uitlijnen"><i data-icon="alignLeft"></i></button>
+      <button class="tb-btn" type="button" data-align="center" title="Centreren" aria-label="Centreren"><i data-icon="alignCenter"></i></button>
+      <button class="tb-btn" type="button" data-align="right" title="Rechts uitlijnen" aria-label="Rechts uitlijnen"><i data-icon="alignRight"></i></button>
+      <button class="tb-btn" type="button" id="btn-bullets" title="Opsommingstekens" aria-label="Opsommingstekens"><i data-icon="listUl"></i></button>
+    </span>
+    <span class="tb-sep"></span>
+    <button class="tb-btn tb-color" type="button" id="btn-fill" title="Opvulkleur" aria-label="Opvulkleur"><span class="glyph" style="font-size:12px">◼</span><span class="bar"></span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-stroke" title="Randkleur" aria-label="Randkleur"><span class="glyph" style="font-size:12px">◻</span><span class="bar"></span></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-front" title="Naar voorgrond" aria-label="Naar voorgrond"><i data-icon="front"></i></button>
+    <button class="tb-btn" type="button" id="btn-back" title="Naar achtergrond" aria-label="Naar achtergrond"><i data-icon="back"></i></button>
+    <button class="tb-btn" type="button" id="btn-dup" title="Dupliceren (Ctrl+D)" aria-label="Dupliceren"><i data-icon="copy"></i></button>
+    <button class="tb-btn" type="button" id="btn-del" title="Verwijderen (Del)" aria-label="Verwijderen"><i data-icon="trash"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" id="btn-theme" title="Thema kiezen"><i data-icon="palette"></i>Thema</button>
+    <button class="tb-btn tb-color" type="button" id="btn-bg" title="Achtergrond van deze dia" aria-label="Achtergrond van deze dia"><span class="glyph" style="font-size:12px">▭</span><span class="bar"></span></button>
+  </div>
+
+  <div class="slides-main">
+    <aside class="thumbs" id="thumbs" aria-label="Dia's"></aside>
+    <section class="stage-col">
+      <div class="stage-wrap" id="stage-wrap" tabindex="0" aria-label="Dia bewerken">
+        <div class="stage" id="stage"></div>
+      </div>
+      <textarea id="notes" class="notes" placeholder="Sprekersnotities bij deze dia" aria-label="Sprekersnotities"></textarea>
+    </section>
+  </div>
+
+  <div id="present" class="present" hidden></div>
+  <div id="print-area"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/slides.js"></script>
+</body>
+</html>
