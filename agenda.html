@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Agenda</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/agenda.css">
+</head>
+<body class="app app-agenda">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Agenda">
+    <div class="ag-nav" id="nav">
+      <button class="tb-btn txt" type="button" id="btn-today" title="Naar vandaag (T)">Vandaag</button>
+      <button class="tb-btn" type="button" id="btn-prev" title="Vorige" aria-label="Vorige"><i data-icon="chevronLeft"></i></button>
+      <button class="tb-btn" type="button" id="btn-next" title="Volgende" aria-label="Volgende"><i data-icon="chevronRight"></i></button>
+    </div>
+    <h1 class="ag-period" id="period" aria-live="polite"></h1>
+    <span class="ag-grow"></span>
+    <div class="ag-tabs" role="tablist" aria-label="Weergave">
+      <button class="ag-tab" type="button" role="tab" data-view="month">Maand</button>
+      <button class="ag-tab" type="button" role="tab" data-view="week">Week</button>
+      <button class="ag-tab" type="button" role="tab" data-view="tasks">Taken</button>
+      <button class="ag-tab" type="button" role="tab" data-view="contacts">Contacten</button>
+    </div>
+  </div>
+
+  <div class="ag">
+    <aside class="ag-side" id="side" aria-label="Overzicht">
+      <div class="mini" id="mini"></div>
+      <div class="ag-head">Categorieën</div>
+      <div class="ag-cats" id="cats"></div>
+      <button class="ag-add" type="button" id="btn-cat"><i data-icon="plus"></i>Categorie</button>
+      <div class="ag-head">Binnenkort</div>
+      <div class="ag-soon" id="soon"></div>
+    </aside>
+
+    <main class="ag-main" id="workspace">
+      <section class="view view-month" id="view-month" aria-label="Maand"></section>
+      <section class="view view-week" id="view-week" aria-label="Week" hidden></section>
+      <section class="view view-tasks" id="view-tasks" aria-label="Taken" hidden></section>
+      <section class="view view-contacts" id="view-contacts" aria-label="Contacten" hidden></section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span id="st-count"></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/agenda.js"></script>
+</body>
+</html>

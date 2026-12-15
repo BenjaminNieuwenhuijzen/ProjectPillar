@@ -45,6 +45,12 @@
       newLabel: 'Nieuw notitieblok',
       templates: [['vergaderingen', 'Vergaderingen'], ['project', 'Project']],
     },
+    {
+      type: 'agenda', kind: 'Agenda, taken en contacten', small: true,
+      desc: 'Afspraken per maand of week, herhalingen, een takenlijst en een adresboek.',
+      newLabel: 'Nieuwe agenda',
+      templates: [['feestdagen', 'Met feestdagen'], ['werkweek', 'Werkweek']],
+    },
   ];
   const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen'];
   document.getElementById('hero-count').textContent = (COUNT[APPS.length - 1] || APPS.length + ' zuilen') + '.';

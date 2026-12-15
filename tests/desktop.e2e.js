@@ -372,3 +372,59 @@ test('Notes: een notitieblok bewaart secties, pagina’s en afvinklijsten in het
     await app.close();
   }
 });
+
+test('Agenda: afspraken, taken en contacten komen in het bestand en in de export', async () => {
+  const dir = tmp('agenda');
+  const file = path.join(dir, 'Planning.pillar');
+  const ics = path.join(dir, 'Planning.ics');
+  const { app, win } = await launch(tmp('data'));
+  try {
+    await win.click('.pillar[data-type="agenda"] a.btn');
+    await win.waitForSelector('.mo-cell');
+
+    /* Een afspraak die elke week terugkomt. */
+    await win.keyboard.press('n');
+    await win.fill('dialog input[type=text] >> nth=0', 'Teamoverleg');
+    await win.fill('dialog input[type=date] >> nth=0', '2026-12-15');
+    await win.dispatchEvent('dialog input[type=date] >> nth=0', 'change');
+    await win.fill('dialog input[type=time] >> nth=0', '10:00');
+    await win.dispatchEvent('dialog input[type=time] >> nth=0', 'change');
+    await win.selectOption('dialog select >> nth=1', 'week');
+    await win.click('dialog .btn.primary');
+    await win.waitForSelector('.mo-cell[data-date="2026-12-22"] .chip:has-text("Teamoverleg")');
+
+    await win.click('.ag-tab[data-view=tasks]');
+    await win.fill('#task-new', 'Notulen rondsturen');
+    await win.keyboard.press('Enter');
+    await win.click('.tk-row .tk-check');
+
+    await win.click('.ag-tab[data-view=contacts]');
+    await win.click('#btn-contact');
+    await win.fill('dialog input >> nth=0', 'Sanne de Vries');
+    await win.fill('dialog input[type=email]', 'sanne@voorbeeld.nl');
+    await win.click('dialog .btn.primary');
+    await win.waitForSelector('.ct-card:has-text("sanne@voorbeeld.nl")');
+
+    await answerSave(app, file);
+    await win.keyboard.press('Control+s');
+    await until(async () => (await status(win)) === 'Opgeslagen in Planning.pillar', 'status na Opslaan');
+    const saved = read(file);
+    assert.equal(saved.type, 'agenda');
+    assert.deepEqual(
+      saved.data.events.map((e) => [e.title, e.date, e.start, e.stop, e.repeat]),
+      [['Teamoverleg', '2026-12-15', '10:00', '11:00', 'week']]
+    );
+    assert.deepEqual(saved.data.tasks.map((t) => [t.title, t.done]), [['Notulen rondsturen', true]]);
+    assert.deepEqual(saved.data.contacts.map((c) => [c.name, c.email]), [['Sanne de Vries', 'sanne@voorbeeld.nl']]);
+
+    await answerSave(app, ics);
+    await win.click('.ab-menu-btn:has-text("Bestand")');
+    await win.click('.menu-item:has-text("exporteren als iCalendar")');
+    await until(() => fs.existsSync(ics), 'export als iCalendar');
+    const text = fs.readFileSync(ics, 'utf8');
+    assert.match(text, /DTSTART:20261215T100000\r\nDTEND:20261215T110000\r\nSUMMARY:Teamoverleg\r\nCATEGORIES:Werk\r\nRRULE:FREQ=WEEKLY/);
+    assert.match(text, /SUMMARY:Notulen rondsturen\r\nSTATUS:COMPLETED/);
+  } finally {
+    await app.close();
+  }
+});

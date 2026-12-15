@@ -154,13 +154,18 @@ dialog.dlg::backdrop { background: rgba(29, 28, 34, 0.4); }
 .dlg-body { padding: 8px 22px 14px; overflow: auto; }
 .dlg-body p { margin: 0 0 10px; color: var(--ink-2); }
 .dlg-body label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 10px 0 4px; }
-.dlg-body input[type="text"], .dlg-body input[type="number"], .dlg-body input[type="url"] {
+.dlg-body input[type="text"], .dlg-body input[type="number"], .dlg-body input[type="url"], .dlg-body input[type="date"],
+.dlg-body input[type="time"], .dlg-body input[type="email"], .dlg-body input[type="tel"], .dlg-body select, .dlg-body textarea {
   width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--stone-3); border-radius: var(--radius); background: #fff;
 }
-.dlg-body input:focus { outline: 2px solid var(--app); outline-offset: -1px; }
+.dlg-body textarea { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; line-height: 1.4; display: block; }
+.dlg-body input:focus, .dlg-body select:focus, .dlg-body textarea:focus { outline: 2px solid var(--app); outline-offset: -1px; }
+.dlg-body label.dlg-check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; color: var(--ink); margin: 12px 0 2px; }
+.dlg-body label.dlg-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--app); }
 .dlg-row { display: flex; gap: 12px; }
 .dlg-row > * { flex: 1; }
 .dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; }
+.dlg-foot .btn.left { margin-right: auto; }
 
 /* ---------- Toast ---------- */
 .toast {

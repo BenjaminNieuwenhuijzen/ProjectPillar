@@ -15,6 +15,7 @@
     sheets: { name: 'Sheets', kind: 'Spreadsheet', page: 'sheets.html', color: '#0e8f7e', icon: 'table' },
     slides: { name: 'Slides', kind: 'Presentatie', page: 'slides.html', color: '#c8325e', icon: 'play' },
     notes: { name: 'Notes', kind: 'Notitieblok', page: 'notes.html', color: '#a8720b', icon: 'notes' },
+    agenda: { name: 'Agenda', kind: 'Agenda', page: 'agenda.html', color: '#2470c9', icon: 'calendar' },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -116,6 +117,15 @@
     notes: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
   };
   ICONS.palette = 'M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2-.6-1.3.4-2.5 1.8-2.5H17a3 3 0 0 0 3-3c0-4.7-3.6-8.5-8-8.5zM8 12h.01M10 8h.01M14.5 8h.01';
+  ICONS.tick = 'M5 12.5l4.5 4.5L19 7.5';
+  ICONS.chevronLeft = 'M14 6l-6 6 6 6';
+  ICONS.chevronRight = 'M10 6l6 6-6 6';
+  ICONS.user = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.4 3.8-5.5 7.5-5.5s6.7 2.1 7.5 5.5';
+  ICONS.repeat = 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4';
+  ICONS.pin = 'M12 21s6-5.6 6-10.5a6 6 0 1 0-12 0C6 15.4 12 21 12 21zM12 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
+  ICONS.star = 'M12 4l2.5 5.2 5.5.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.5-.8z';
+  ICONS.mail = 'M4 6h16v12H4zM4 7l8 6 8-6';
+  ICONS.phone = 'M6 4h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2C10.5 20 4 13.500 4 6a2 2 0 0 1 2-2z';
   ICONS.check = 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5';
   ICONS.calendar = 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4';
   ICONS.database = 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3';
@@ -804,7 +814,7 @@
       const foot = P.el('div', { class: 'dlg-foot' });
       for (const b of opts.buttons || [{ label: 'Sluiten', value: null }]) {
         foot.append(P.el('button', {
-          class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''),
+          class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : '') + (b.left ? ' left' : ''),
           type: b.primary || b.danger ? 'submit' : 'button',
           text: b.label,
           onclick: (e) => {

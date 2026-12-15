@@ -8,7 +8,7 @@
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/formula.test.js tests/desktop-lib.test.js",
+    "test": "node --test tests/formula.test.js tests/calendar.test.js tests/desktop-lib.test.js",
     "test:desktop": "node --test tests/desktop.e2e.js",
     "dist": "electron-builder --win --x64 --publish never"
   },
