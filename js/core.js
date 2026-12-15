@@ -17,6 +17,7 @@
     notes: { name: 'Notes', kind: 'Notitieblok', page: 'notes.html', color: '#a8720b', icon: 'notes' },
     agenda: { name: 'Agenda', kind: 'Agenda', page: 'agenda.html', color: '#2470c9', icon: 'calendar' },
     base: { name: 'Base', kind: 'Database', page: 'base.html', color: '#5d7c1d', icon: 'database' },
+    draw: { name: 'Draw', kind: 'Tekening', page: 'draw.html', color: '#b0409c', icon: 'shapes' },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -100,6 +101,9 @@
     circle: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
     triangle: 'M12 5l8.5 14h-17z',
     shapes: 'M4 13h8v8H4zM17 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 3l4.5 7h-9z',
+    cursor: 'M6 4l11.5 8.6-5.2.9 2.9 5.7-2.3 1.2-2.9-5.7L6 18.4z',
+    line: 'M5 19L19 5',
+    arrow: 'M5 19L19 5M10 5h9v9',
     arrowUp: 'M12 19V5M6 11l6-6 6 6',
     arrowDown: 'M12 5v14M6 13l6 6 6-6',
     chevronDown: 'm6 9 6 6 6-6',

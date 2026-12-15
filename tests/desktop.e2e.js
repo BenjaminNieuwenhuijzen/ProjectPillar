@@ -477,3 +477,60 @@ test('Base: records, verwijzingen en export komen goed op schijf', async () => {
     await app.close();
   }
 });
+
+test('Draw: vormen, verbindingen en export komen goed op schijf', async () => {
+  const dir = tmp('draw');
+  const file = path.join(dir, 'Schema.pillar');
+  const svgFile = path.join(dir, 'Schema.svg');
+  const png = path.join(dir, 'Schema.png');
+  const pdf = path.join(dir, 'Schema.pdf');
+  const { app, win } = await launch(tmp('data'));
+  try {
+    await win.click('.pillar[data-type="draw"] a.tpl:has-text("Stroomschema")');
+    await win.waitForSelector('#items > g');
+    assert.equal(await win.locator('#items > g').count(), 16);
+
+    /* Een vorm uit het palet; typen zet er meteen tekst in. */
+    await win.click('.dw-shape[title="Rechthoek"]');
+    await win.keyboard.type('Archiveren');
+    await win.keyboard.press('Control+Enter');
+    assert.equal(await win.locator('#items > g').count(), 17);
+
+    await answerSave(app, file);
+    await win.keyboard.press('Control+s');
+    await until(async () => (await status(win)) === 'Opgeslagen in Schema.pillar', 'status na Opslaan');
+    const saved = read(file);
+    assert.equal(saved.type, 'draw');
+    const items = saved.data.pages[0].items;
+    assert.equal(items.length, 17);
+    assert.equal(items[16].text, 'Archiveren');
+    assert.equal(items[16].kind, 'rect');
+    const ids = new Set(items.filter((it) => it.kind !== 'line').map((it) => it.id));
+    const lines = items.filter((it) => it.kind === 'line');
+    assert.equal(lines.length, 7);
+    assert.ok(lines.every((ln) => ids.has(ln.a.id) && ids.has(ln.b.id)), 'lijnen bewaren aan welke vormen ze vastzitten');
+
+    await answerSave(app, svgFile);
+    await win.click('.ab-menu-btn:has-text("Bestand")');
+    await win.click('.menu-item:has-text(".svg")');
+    await until(() => fs.existsSync(svgFile), 'export als svg');
+    const svg = fs.readFileSync(svgFile, 'utf8');
+    assert.match(svg, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1123 794"/);
+    assert.match(svg, />Archiveren<\/text>/);
+    assert.doesNotMatch(svg, /data-id|class="hit"/, 'geen sporen van de editor in de export');
+
+    await answerSave(app, png);
+    await win.click('.ab-menu-btn:has-text("Bestand")');
+    await win.click('.menu-item:has-text(".png")');
+    await until(() => fs.existsSync(png) && fs.statSync(png).size > 1000, 'export als png');
+    assert.equal(fs.readFileSync(png).subarray(1, 4).toString(), 'PNG');
+
+    await answerSave(app, pdf);
+    await win.click('.ab-menu-btn:has-text("Bestand")');
+    await win.click('.menu-item:has-text("Exporteren als pdf")');
+    await until(() => fs.existsSync(pdf) && fs.statSync(pdf).size > 1000, 'pdf-export');
+    assert.equal(fs.readFileSync(pdf).subarray(0, 5).toString(), '%PDF-');
+  } finally {
+    await app.close();
+  }
+});

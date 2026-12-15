@@ -14,7 +14,7 @@
     document.title = 'Pillar';
     document.querySelector('.badge').textContent = 'Desktop-app · V1';
     document.querySelector('.hero p').textContent =
-      'Schrijf, reken en presenteer op je eigen pc, zonder account. Kies Opslaan om een bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
+      'Schrijf, reken, presenteer, plan en teken op je eigen pc, zonder account. Kies Opslaan om een bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
     document.querySelector('.hub-foot span').textContent =
       'Pillar V1. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
   }
@@ -56,6 +56,12 @@
       desc: 'Tabellen met getypeerde velden, filters, sorteren en verwijzingen tussen tabellen.',
       newLabel: 'Nieuwe database',
       templates: [['klanten', 'Klanten en orders'], ['inventaris', 'Inventaris']],
+    },
+    {
+      type: 'draw', kind: 'Diagrammen en posters', small: true,
+      desc: 'Stroomschema’s en posters met vormen, verbindingslijnen, tekst en afbeeldingen.',
+      newLabel: 'Nieuwe tekening',
+      templates: [['stroomschema', 'Stroomschema'], ['organogram', 'Organogram'], ['poster', 'Poster']],
     },
   ];
   const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen'];
