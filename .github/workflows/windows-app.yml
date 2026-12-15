@@ -1,0 +1,43 @@
+# Bouwt Pillar voor Windows: test de app op een echte Windows-machine en levert de installer
+# en de draagbare versie af als downloadbaar artefact bij deze run.
+name: Windows-app
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Testen en bouwen
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      - name: Tests van de formules en de hulpfuncties
+        run: npm test
+      - name: Tests van de app zelf
+        run: npm run test:desktop
+      - name: Installer en draagbare versie bouwen
+        run: npm run dist
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Pillar-voor-Windows
+          path: |
+            dist/Pillar-Setup-*.exe
+            dist/Pillar-*-draagbaar.exe
+          if-no-files-found: error
