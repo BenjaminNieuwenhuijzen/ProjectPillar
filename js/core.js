@@ -11,9 +11,10 @@
   P.exportVerb = D ? 'Exporteren' : 'Downloaden';
 
   P.APPS = {
-    write: { name: 'Write', kind: 'Document', page: 'write.html', color: '#5b4bdb' },
-    sheets: { name: 'Sheets', kind: 'Spreadsheet', page: 'sheets.html', color: '#0e8f7e' },
-    slides: { name: 'Slides', kind: 'Presentatie', page: 'slides.html', color: '#c8325e' },
+    write: { name: 'Write', kind: 'Document', page: 'write.html', color: '#5b4bdb', icon: 'text' },
+    sheets: { name: 'Sheets', kind: 'Spreadsheet', page: 'sheets.html', color: '#0e8f7e', icon: 'table' },
+    slides: { name: 'Slides', kind: 'Presentatie', page: 'slides.html', color: '#c8325e', icon: 'play' },
+    notes: { name: 'Notes', kind: 'Notitieblok', page: 'notes.html', color: '#a8720b', icon: 'notes' },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -115,6 +116,9 @@
     notes: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
   };
   ICONS.palette = 'M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2-.6-1.3.4-2.5 1.8-2.5H17a3 3 0 0 0 3-3c0-4.7-3.6-8.5-8-8.5zM8 12h.01M10 8h.01M14.5 8h.01';
+  ICONS.check = 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5';
+  ICONS.calendar = 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4';
+  ICONS.database = 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3';
   ICONS.help = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01';
 
   P.icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;

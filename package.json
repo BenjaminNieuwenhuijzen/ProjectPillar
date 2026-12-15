@@ -24,10 +24,7 @@
       "output": "dist"
     },
     "files": [
-      "index.html",
-      "write.html",
-      "sheets.html",
-      "slides.html",
+      "*.html",
       "css/**",
       "js/**",
       "img/**",

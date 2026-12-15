@@ -1,6 +1,6 @@
 # Pillar
 
-Pillar is een kantoorsuite met drie apps onder één dak, zonder account. Pillar draait in de browser zonder installatie, en is er ook als [app voor Windows](#pillar-voor-windows) die je bestanden gewoon op je eigen schijf opslaat.
+Pillar is een kantoorsuite met vier apps onder één dak, zonder account. Pillar draait in de browser zonder installatie, en is er ook als [app voor Windows](#pillar-voor-windows) die je bestanden gewoon op je eigen schijf opslaat.
 
 **Demo:** https://benjaminnieuwenhuijzen.github.io/ProjectPillar/ (bereikbaar zodra GitHub Pages aanstaat, zie [Demo publiceren](#demo-publiceren))
 
@@ -9,8 +9,9 @@ Pillar is een kantoorsuite met drie apps onder één dak, zonder account. Pillar
 | **Pillar Write** | Documenten | Koppen en alineastijlen, lettertype en -grootte, kleur en markering, lijsten, uitlijning en regelafstand, koppelingen, afbeeldingen, tabellen, zoeken en vervangen, woordtelling, afdrukken of opslaan als pdf, export naar `.html`, `.doc` (te openen in Word) en `.txt` |
 | **Pillar Sheets** | Spreadsheets | Formules met Nederlandse én Engelse functienamen (`SOM`, `ALS`, `VERT.ZOEKEN`, …), verwijzingen tussen bladen, getalnotaties (valuta, procent, datum), opmaak, doorvoeren met de vulgreep, kopiëren en plakken, rijen en kolommen invoegen of verwijderen, sorteren, meerdere bladen, CSV-import en -export |
 | **Pillar Slides** | Presentaties | Dia-indelingen, tekstvakken, vormen en afbeeldingen, slepen en formaat wijzigen met hulplijnen, zes thema's, sprekersnotities, presentatiemodus op volledig scherm, afdrukken of opslaan als pdf |
+| **Pillar Notes** | Notitieblokken | Secties met een eigen kleur en pagina's daarbinnen, afvinklijsten, koppen, lijsten, tabellen, afbeeldingen en koppelingen, zoeken door het hele notitieblok, pagina's dupliceren en verplaatsen, export van een pagina of het hele notitieblok als `.html` of `.txt`, afdrukken of opslaan als pdf |
 
-Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur, pitch, projectupdate) en slaat automatisch op.
+Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur, pitch, projectupdate, vergadernotities, projectnotities) en slaat automatisch op.
 
 ## Hoe het werkt
 
@@ -95,10 +96,11 @@ Op Linux zonder beeldscherm zet je daar `xvfb-run -a` voor.
 ## Opbouw
 
 ```
-index.html      startpagina met de drie apps en recente bestanden
+index.html      startpagina met de apps en recente bestanden
 write.html      Pillar Write
 sheets.html     Pillar Sheets
 slides.html     Pillar Slides
+notes.html      Pillar Notes
 css/            stijlen (pillar.css is gedeeld)
 js/core.js      gedeelde kern: opslag, menu's, dialogen, bestanden
 js/formula.js   formule-engine van Sheets

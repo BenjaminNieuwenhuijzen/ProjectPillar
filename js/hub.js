@@ -19,40 +19,49 @@
       'Pillar V1. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
   }
 
+  /* De eerste drie zijn de grote zuilen; de rest staat compact op de tweede rij. */
   const APPS = [
     {
-      type: 'write', icon: 'text', kind: 'Documenten',
+      type: 'write', kind: 'Documenten',
       desc: 'Brieven, verslagen en notities met koppen, lijsten, tabellen en afbeeldingen.',
       newLabel: 'Nieuw document',
       templates: [['brief', 'Brief'], ['notulen', 'Notulen'], ['verslag', 'Verslag']],
     },
     {
-      type: 'sheets', icon: 'table', kind: 'Spreadsheets',
+      type: 'sheets', kind: 'Spreadsheets',
       desc: 'Rekenbladen met formules, opmaak, meerdere bladen en import en export van CSV.',
       newLabel: 'Nieuwe spreadsheet',
       templates: [['begroting', 'Begroting'], ['urenstaat', 'Urenstaat'], ['factuur', 'Factuur']],
     },
     {
-      type: 'slides', icon: 'play', kind: 'Presentaties',
+      type: 'slides', kind: 'Presentaties',
       desc: 'Dia’s met tekst, vormen en afbeeldingen, thema’s en een presentatiemodus.',
       newLabel: 'Nieuwe presentatie',
       templates: [['pitch', 'Pitch'], ['update', 'Projectupdate']],
     },
+    {
+      type: 'notes', kind: 'Notitieblokken', small: true,
+      desc: 'Notities in secties en pagina’s, met afvinklijsten en zoeken.',
+      newLabel: 'Nieuw notitieblok',
+      templates: [['vergaderingen', 'Vergaderingen'], ['project', 'Project']],
+    },
   ];
-  const ICON = { write: 'text', sheets: 'table', slides: 'play' };
+  const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen'];
+  document.getElementById('hero-count').textContent = (COUNT[APPS.length - 1] || APPS.length + ' zuilen') + '.';
 
   document.getElementById('brand-mark').innerHTML = P.logo();
   P.hydrateIcons();
 
   /* ---------- De drie zuilen ---------- */
   const pillars = document.getElementById('pillars');
+  const more = document.getElementById('pillars-more');
   for (const a of APPS) {
     const app = P.APPS[a.type];
-    pillars.append(
-      el('article', { class: 'pillar', 'data-type': a.type },
+    (a.small ? more : pillars).append(
+      el('article', { class: 'pillar', 'data-type': a.type, style: '--app:' + app.color },
         el('div', { class: 'pillar-cap' }),
         el('div', { class: 'pillar-shaft' },
-          el('div', { class: 'pillar-icon', html: P.icon(a.icon) }),
+          el('div', { class: 'pillar-icon', html: P.icon(app.icon) }),
           el('h2', null, el('small', { text: a.kind }), 'Pillar ' + app.name),
           el('p', { text: a.desc }),
           el('a', { class: 'btn primary', href: app.page, html: P.icon('plus') }, a.newLabel),
@@ -72,7 +81,7 @@
   const search = document.getElementById('q');
   let filter = 'all';
 
-  for (const [key, label] of [['all', 'Alles'], ['write', 'Write'], ['sheets', 'Sheets'], ['slides', 'Slides']]) {
+  for (const [key, label] of [['all', 'Alles'], ...APPS.map((a) => [a.type, P.APPS[a.type].name])]) {
     filters.append(
       el('button', {
         type: 'button', class: 'chip' + (key === 'all' ? ' on' : ''), text: label, 'data-key': key, 'aria-pressed': String(key === 'all'),
@@ -116,7 +125,7 @@
       });
       list.append(
         el('a', { class: 'doc-row', href: P.urlFor(d) },
-          el('span', { class: 'doc-badge', style: { background: app.color }, html: P.icon(ICON[d.type]) }),
+          el('span', { class: 'doc-badge', style: { background: app.color }, html: P.icon(app.icon) }),
           el('span', { class: 'doc-main' },
             el('div', { class: 'doc-name', text: d.title }),
             el('div', { class: 'doc-kind', title: d.file || null, text: app.kind + ' · Pillar ' + app.name + where(d) })

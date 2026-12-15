@@ -324,3 +324,51 @@ test('de pagina kan alleen bij bestanden die de gebruiker zelf heeft aangewezen'
     await app.close().catch(() => {});
   }
 });
+
+test('Notes: een notitieblok bewaart secties, pagina’s en afvinklijsten in het bestand', async () => {
+  const dir = tmp('notes');
+  const file = path.join(dir, 'Werk.pillar');
+  const userData = tmp('data');
+  let { app, win } = await launch(userData);
+  try {
+    await win.click('.pillar[data-type="notes"] a.btn');
+    await win.waitForSelector('#page-title');
+    await win.fill('#page-title', 'Boodschappen');
+    await win.click('#editor');
+    await win.keyboard.press('Control+1');
+    await win.keyboard.type('Melk');
+    await win.keyboard.press('Enter');
+    await win.keyboard.type('Brood');
+    /* Het vakje staat links van de tekst; een klik daarop vinkt het item af. */
+    const box = await win.locator('#editor ul.todo > li').first().boundingBox();
+    await win.mouse.click(box.x - 14, box.y + box.height / 2);
+
+    await answerSave(app, file);
+    await win.keyboard.press('Control+s');
+    await until(async () => (await status(win)) === 'Opgeslagen in Werk.pillar', 'status na Opslaan');
+    const saved = read(file);
+    assert.equal(saved.type, 'notes');
+    assert.equal(saved.data.sections.length, 1);
+    assert.equal(saved.data.sections[0].pages[0].title, 'Boodschappen');
+    assert.match(saved.data.sections[0].pages[0].html, /<ul class="todo"><li data-done="">Melk<\/li><li>Brood<\/li><\/ul>/);
+
+    /* Een tweede pagina komt vanzelf in het bestand. */
+    await win.click('#btn-page');
+    await win.keyboard.type('Ideeën');
+    await until(() => read(file).data.sections[0].pages.length === 2 && read(file).data.sections[0].pages[1].title === 'Ideeën', 'nieuwe pagina in het bestand');
+  } finally {
+    await app.close();
+  }
+
+  /* Het bestand openen in een schone app geeft hetzelfde notitieblok terug. */
+  ({ app, win } = await launch(tmp('data'), [file]));
+  try {
+    await win.waitForSelector('#pages .nb-item');
+    assert.deepEqual(await win.locator('#pages .name').allTextContents(), ['Boodschappen', 'Ideeën']);
+    await win.click('#pages .nb-item >> nth=0');
+    assert.equal(await win.locator('#editor li[data-done]').count(), 1);
+    assert.equal(await win.inputValue('.ab-title'), 'Werk');
+  } finally {
+    await app.close();
+  }
+});

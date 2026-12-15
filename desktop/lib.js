@@ -5,7 +5,7 @@ const path = require('node:path');
 const WIN = process.platform === 'win32';
 
 /* Alleen deze bestanden en mappen horen bij de pagina's van Pillar. */
-const PUBLIC = /^\/(index\.html|write\.html|sheets\.html|slides\.html|(css|js|img)\/[\w.-]+)$/;
+const PUBLIC = /^\/([a-z]+\.html|(css|js|img)\/[\w.-]+)$/;
 
 const FILTERS = {
   pillar: 'Pillar-bestand',
