@@ -16,6 +16,7 @@
     slides: { name: 'Slides', kind: 'Presentatie', page: 'slides.html', color: '#c8325e', icon: 'play' },
     notes: { name: 'Notes', kind: 'Notitieblok', page: 'notes.html', color: '#a8720b', icon: 'notes' },
     agenda: { name: 'Agenda', kind: 'Agenda', page: 'agenda.html', color: '#2470c9', icon: 'calendar' },
+    base: { name: 'Base', kind: 'Database', page: 'base.html', color: '#5d7c1d', icon: 'database' },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -117,6 +118,7 @@
     notes: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
   };
   ICONS.palette = 'M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2-.6-1.3.4-2.5 1.8-2.5H17a3 3 0 0 0 3-3c0-4.7-3.6-8.5-8-8.5zM8 12h.01M10 8h.01M14.5 8h.01';
+  ICONS.filter = 'M4 5h16l-6 7.5V19l-4-2v-4.5z';
   ICONS.tick = 'M5 12.5l4.5 4.5L19 7.5';
   ICONS.chevronLeft = 'M14 6l-6 6 6 6';
   ICONS.chevronRight = 'M10 6l6 6-6 6';

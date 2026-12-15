@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Base</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body class="app app-base">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Tabel">
+    <button class="tb-btn txt" type="button" id="btn-row" title="Nieuw record onderaan de tabel"><i data-icon="plus"></i>Record</button>
+    <button class="tb-btn txt" type="button" id="btn-field" title="Nieuw veld (kolom) toevoegen"><i data-icon="plus"></i>Veld</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn txt" type="button" id="btn-filter" title="Records filteren"><i data-icon="filter"></i><span id="lbl-filter">Filter</span></button>
+    <button class="tb-btn txt" type="button" id="btn-sort" title="Records sorteren"><i data-icon="sort"></i><span id="lbl-sort">Sorteren</span></button>
+    <button class="tb-btn txt" type="button" id="btn-fields" title="Velden tonen of verbergen"><i data-icon="grid"></i><span id="lbl-fields">Velden</span></button>
+    <span class="db-grow"></span>
+    <label class="db-search"><i data-icon="search"></i><input type="search" id="q" placeholder="Zoeken in deze tabel" aria-label="Zoeken in deze tabel"></label>
+  </div>
+
+  <div class="db">
+    <nav class="db-side" aria-label="Tabellen">
+      <div class="db-head">Tabellen</div>
+      <div class="db-tables" id="tables"></div>
+      <button class="db-add" type="button" id="btn-table"><i data-icon="plus"></i>Nieuwe tabel</button>
+    </nav>
+    <main class="db-main" id="workspace">
+      <div class="db-scroll" id="scroll" tabindex="0" aria-label="Records">
+        <h1 class="print-title" id="print-title"></h1>
+        <table class="grid" id="grid"></table>
+        <div class="db-empty" id="empty" hidden></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span id="st-rows"></span>
+    <span id="st-sum"></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/base.js"></script>
+</body>
+</html>

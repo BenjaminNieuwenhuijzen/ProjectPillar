@@ -1,6 +1,6 @@
 # Pillar
 
-Pillar is een kantoorsuite met vijf apps onder één dak, zonder account. Pillar draait in de browser zonder installatie, en is er ook als [app voor Windows](#pillar-voor-windows) die je bestanden gewoon op je eigen schijf opslaat.
+Pillar is een kantoorsuite met zes apps onder één dak, zonder account. Pillar draait in de browser zonder installatie, en is er ook als [app voor Windows](#pillar-voor-windows) die je bestanden gewoon op je eigen schijf opslaat.
 
 **Demo:** https://benjaminnieuwenhuijzen.github.io/ProjectPillar/ (bereikbaar zodra GitHub Pages aanstaat, zie [Demo publiceren](#demo-publiceren))
 
@@ -11,8 +11,9 @@ Pillar is een kantoorsuite met vijf apps onder één dak, zonder account. Pillar
 | **Pillar Slides** | Presentaties | Dia-indelingen, tekstvakken, vormen en afbeeldingen, slepen en formaat wijzigen met hulplijnen, zes thema's, sprekersnotities, presentatiemodus op volledig scherm, afdrukken of opslaan als pdf |
 | **Pillar Notes** | Notitieblokken | Secties met een eigen kleur en pagina's daarbinnen, afvinklijsten, koppen, lijsten, tabellen, afbeeldingen en koppelingen, zoeken door het hele notitieblok, pagina's dupliceren en verplaatsen, export van een pagina of het hele notitieblok als `.html` of `.txt`, afdrukken of opslaan als pdf |
 | **Pillar Agenda** | Agenda, taken en contacten | Maand- en weekweergave, afspraken met categorie, plaats en notities, hele dagen en meerdaagse afspraken, herhalingen (dag, werkdag, week, om de week, maand, jaar), slepen naar een andere dag, takenlijst met datum en prioriteit, adresboek met verjaardagen in de agenda, Nederlandse feestdagen, import en export van iCalendar (`.ics`) en vCard (`.vcf`) |
+| **Pillar Base** | Databases | Meerdere tabellen, velden met een type (tekst, lange tekst, getal, bedrag, datum, vinkje, keuzelijst, koppeling, verwijzing naar een andere tabel), bewerken in het raster of in een formulier, sorteren, filteren en zoeken, velden verbergen en verbreden, somregel, plakken uit een spreadsheet, ongedaan maken, import en export van CSV |
 
-Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur, pitch, projectupdate, vergadernotities, projectnotities, agenda met feestdagen, werkweek) en slaat automatisch op.
+Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur, pitch, projectupdate, vergadernotities, projectnotities, agenda met feestdagen, werkweek, klanten en orders, inventaris) en slaat automatisch op.
 
 ## Hoe het werkt
 
@@ -80,7 +81,7 @@ Open daarna http://localhost:8000 in je browser.
 
 ## Tests
 
-De formule-engine van Sheets, het rekenwerk van Agenda en de hulpfuncties van de Windows-app hebben eigen tests:
+De formule-engine van Sheets, het rekenwerk van Agenda en Base en de hulpfuncties van de Windows-app hebben eigen tests:
 
 ```bash
 npm test
@@ -103,13 +104,15 @@ sheets.html     Pillar Sheets
 slides.html     Pillar Slides
 notes.html      Pillar Notes
 agenda.html     Pillar Agenda
+base.html       Pillar Base
 css/            stijlen (pillar.css is gedeeld)
 js/core.js      gedeelde kern: opslag, menu's, dialogen, bestanden
 js/formula.js   formule-engine van Sheets
 js/calendar.js  rekenwerk van Agenda: datums, herhalingen, feestdagen, iCalendar en vCard
+js/table.js     rekenwerk van Base: veldtypen, sorteren, filteren en CSV
 desktop/        de Windows-app: main.js (vensters en bestanden), preload.js (brug naar de pagina's), lib.js (hulpfuncties)
 build/          pictogram voor de installer
-tests/          tests voor de formule-engine, de agenda en de Windows-app
+tests/          tests voor de formule-engine, de agenda, de database en de Windows-app
 .github/        workflow die de Windows-app test en bouwt
 ```
 

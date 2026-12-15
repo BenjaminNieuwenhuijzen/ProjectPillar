@@ -51,6 +51,12 @@
       newLabel: 'Nieuwe agenda',
       templates: [['feestdagen', 'Met feestdagen'], ['werkweek', 'Werkweek']],
     },
+    {
+      type: 'base', kind: 'Databases', small: true,
+      desc: 'Tabellen met getypeerde velden, filters, sorteren en verwijzingen tussen tabellen.',
+      newLabel: 'Nieuwe database',
+      templates: [['klanten', 'Klanten en orders'], ['inventaris', 'Inventaris']],
+    },
   ];
   const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen'];
   document.getElementById('hero-count').textContent = (COUNT[APPS.length - 1] || APPS.length + ' zuilen') + '.';

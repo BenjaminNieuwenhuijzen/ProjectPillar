@@ -428,3 +428,52 @@ test('Agenda: afspraken, taken en contacten komen in het bestand en in de export
     await app.close();
   }
 });
+
+test('Base: records, verwijzingen en export komen goed op schijf', async () => {
+  const dir = tmp('base');
+  const file = path.join(dir, 'Klanten.pillar');
+  const csv = path.join(dir, 'Orders.csv');
+  const { app, win } = await launch(tmp('data'));
+  try {
+    await win.click('.pillar[data-type="base"] a.tpl:has-text("Klanten en orders")');
+    await win.waitForSelector('#grid tbody tr[data-r]');
+    await win.click('.db-table:has-text("Orders")');
+
+    /* Een bedrag typen in Nederlandse schrijfwijze. */
+    await win.click('#grid tbody tr[data-r] >> nth=0 >> td[data-f] >> nth=3');
+    await win.keyboard.type('1.234,5');
+    await win.keyboard.press('Enter');
+    assert.equal(await win.locator('#grid tbody tr[data-r] >> nth=0 >> td[data-f] >> nth=3').innerText(), '€ 1.234,50');
+
+    /* Een nieuw record met een verwijzing naar een klant. */
+    await win.click('#btn-row');
+    await win.keyboard.type('Extra order');
+    await win.keyboard.press('Tab');
+    await win.keyboard.press('Enter');
+    await win.selectOption('.cell-edit', { label: 'Studio Lijn' });
+
+    await answerSave(app, file);
+    await win.keyboard.press('Control+s');
+    await until(async () => (await status(win)) === 'Opgeslagen in Klanten.pillar', 'status na Opslaan');
+    const saved = read(file);
+    assert.equal(saved.type, 'base');
+    const [klanten, orders] = saved.data.tables;
+    const f = Object.fromEntries(orders.fields.map((x) => [x.name, x]));
+    assert.equal(orders.rows[0][f.Bedrag.id], 1234.5, 'bedragen worden als getal bewaard');
+    const extra = orders.rows[orders.rows.length - 1];
+    assert.equal(extra[f.Omschrijving.id], 'Extra order');
+    assert.equal(f.Klant.table, klanten.id);
+    assert.equal(klanten.rows.find((r) => r.id === extra[f.Klant.id])[klanten.fields[0].id], 'Studio Lijn', 'de verwijzing bewaart het record, niet de naam');
+
+    await answerSave(app, csv);
+    await win.click('.ab-menu-btn:has-text("Bestand")');
+    await win.click('.menu-item:has-text("exporteren als CSV")');
+    await until(() => fs.existsSync(csv), 'export als CSV');
+    const lines = fs.readFileSync(csv, 'utf8').replace(/^﻿/, '').split('\r\n');
+    assert.equal(lines[0], 'Omschrijving;Klant;Datum;Bedrag;Betaald;Status');
+    assert.equal(lines[1], 'Nieuwe website;Bakkerij Zoet;06-10-2026;1234,5;ja;Geleverd');
+    assert.equal(lines[7], 'Extra order;Studio Lijn;;;nee;');
+  } finally {
+    await app.close();
+  }
+});
