@@ -160,7 +160,7 @@ dialog.dlg::backdrop { background: rgba(29, 28, 34, 0.4); }
 .dlg-body input:focus { outline: 2px solid var(--app); outline-offset: -1px; }
 .dlg-row { display: flex; gap: 12px; }
 .dlg-row > * { flex: 1; }
-.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; }
+.dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; }
 
 /* ---------- Toast ---------- */
 .toast {

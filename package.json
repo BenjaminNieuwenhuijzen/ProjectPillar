@@ -1,0 +1,60 @@
+{
+  "name": "pillar",
+  "productName": "Pillar",
+  "version": "1.0.0",
+  "description": "Pillar: documenten, spreadsheets en presentaties",
+  "author": "Pillar",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/formula.test.js tests/desktop-lib.test.js",
+    "test:desktop": "node --test tests/desktop.e2e.js",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.0"
+  },
+  "build": {
+    "appId": "app.pillar.desktop",
+    "productName": "Pillar",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "write.html",
+      "sheets.html",
+      "slides.html",
+      "css/**",
+      "js/**",
+      "img/**",
+      "desktop/**"
+    ],
+    "electronLanguages": [
+      "nl",
+      "en-US"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pillar",
+        "name": "Pillar-bestand",
+        "description": "Pillar-bestand"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "Pillar-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Pillar-${version}-draagbaar.${ext}"
+    }
+  }
+}

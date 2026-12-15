@@ -78,7 +78,7 @@ body.hub { min-height: 100%; display: flex; flex-direction: column; background: 
 .doc-badge { width: 32px; height: 32px; border-radius: 8px; color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
 .doc-badge svg { width: 17px; height: 17px; }
 .doc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.doc-kind { font-size: 12px; color: var(--ink-3); }
+.doc-kind { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .doc-main { flex: 1; min-width: 0; }
 .doc-time { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .doc-more { border: 0; background: transparent; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }

@@ -65,6 +65,7 @@
 
   /* ---------- Document laden ---------- */
   const doc = P.openDoc('write', templates);
+  if (!doc) return;
   const editor = $('editor');
   const workspace = $('workspace');
   const toolbar = $('toolbar');
@@ -516,8 +517,7 @@
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      flush();
-      P.toast('Opgeslagen op dit apparaat');
+      common.save(e.shiftKey);
     } else if (mod && e.key.toLowerCase() === 'h') {
       e.preventDefault();
       openFind();
@@ -594,21 +594,24 @@
   const name = () => P.safeName(doc.title);
 
   P.mountAppBar({
-    type: 'write', doc, onTitle: touch,
+    type: 'write', doc, onTitle: touch, file: common,
     menus: [
       {
         label: 'Bestand',
-        items: [
+        items: () => [
           common.newDoc,
           common.openPillar,
           { label: 'Tekst- of HTML-bestand importeren…', icon: 'upload', action: openFile },
           '-',
           common.savePillar,
-          { label: 'Downloaden als webpagina (.html)', icon: 'download', action: () => P.download(name() + '.html', fullHtml(false), 'text/html;charset=utf-8') },
-          { label: 'Downloaden voor Word (.doc)', icon: 'download', action: () => P.download(name() + '.doc', '﻿' + fullHtml(true), 'application/msword') },
-          { label: 'Downloaden als platte tekst (.txt)', icon: 'download', action: () => P.download(name() + '.txt', editor.innerText, 'text/plain;charset=utf-8') },
+          common.saveAs,
+          { label: P.exportVerb + ' als webpagina (.html)', icon: 'download', action: () => P.download(name() + '.html', fullHtml(false), 'text/html;charset=utf-8') },
+          { label: P.exportVerb + ' voor Word (.doc)', icon: 'download', action: () => P.download(name() + '.doc', '﻿' + fullHtml(true), 'application/msword') },
+          { label: P.exportVerb + ' als platte tekst (.txt)', icon: 'download', action: () => P.download(name() + '.txt', editor.innerText, 'text/plain;charset=utf-8') },
+          common.pdf,
           '-',
           { label: 'Afdrukken of opslaan als pdf', icon: 'print', kbd: 'Ctrl+P', action: () => window.print() },
+          common.reveal,
           '-',
           common.toHub,
         ],
@@ -634,7 +637,7 @@
 
   P.hydrateIcons();
   updateCounts();
-  P.setStatus(P.store.get(doc.id) ? 'Opgeslagen op dit apparaat' : 'Nieuw document');
+  P.showStatus(doc, 'Nieuw document');
   editor.focus({ preventScroll: true });
   refresh();
 })();

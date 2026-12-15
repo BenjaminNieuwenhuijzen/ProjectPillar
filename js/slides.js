@@ -120,6 +120,7 @@
 
   /* ---------- Document laden ---------- */
   const doc = P.openDoc('slides', templates);
+  if (!doc) return;
   let data = doc.data;
   function normalize(d) {
     if (!d || !Array.isArray(d.slides) || !d.slides.length) d = templates.blank.data();
@@ -797,9 +798,8 @@
     const k = ev.key.toLowerCase();
     if (mod && k === 's') {
       ev.preventDefault();
-      if (editingId) stopEditing();
-      touch.flush();
-      return P.toast('Opgeslagen op dit apparaat');
+      common.save(ev.shiftKey);
+      return;
     }
     if (ev.key === 'F5') {
       ev.preventDefault();
@@ -961,16 +961,20 @@
     doc.data = data;
   });
   P.mountAppBar({
-    type: 'slides', doc, onTitle: touch,
+    type: 'slides', doc, onTitle: touch, file: common,
     menus: [
       {
         label: 'Bestand',
-        items: [
+        items: () => [
           common.newDoc,
           common.openPillar,
           '-',
           common.savePillar,
+          common.saveAs,
+          common.pdf,
+          '-',
           { label: 'Afdrukken of opslaan als pdf', icon: 'print', kbd: 'Ctrl+P', action: () => window.print() },
+          common.reveal,
           '-',
           common.toHub,
         ],
@@ -1001,6 +1005,6 @@
   /* ---------- Start ---------- */
   P.hydrateIcons();
   renderAll();
-  P.setStatus(P.store.get(doc.id) ? 'Opgeslagen op dit apparaat' : 'Nieuwe presentatie');
+  P.showStatus(doc, 'Nieuwe presentatie');
   stageWrap.focus({ preventScroll: true });
 })();

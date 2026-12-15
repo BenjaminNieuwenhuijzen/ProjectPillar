@@ -4,6 +4,11 @@
   const P = (window.Pillar = {});
   const INDEX_KEY = 'pillar:index';
   const DOC_PREFIX = 'pillar:doc:';
+  const SYNC_PREFIX = 'pillar:sync:';
+
+  /* In de bureaublad-app geeft desktop/preload.js toegang tot bestanden op schijf. In de browser is D null. */
+  const D = (P.desktop = window.pillarDesktop || null);
+  P.exportVerb = D ? 'Exporteren' : 'Downloaden';
 
   P.APPS = {
     write: { name: 'Write', kind: 'Document', page: 'write.html', color: '#5b4bdb' },
@@ -60,6 +65,8 @@
 
   P.safeName = (s) => (String(s || 'pillar').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'pillar');
 
+  const fileName = (path) => String(path).split(/[\\/]/).pop();
+
   /* ---------- Pictogrammen ---------- */
   const ICONS = {
     undo: 'M8 5 3 10l5 5M3 10h11a5.5 5.5 0 0 1 0 11h-3',
@@ -81,6 +88,7 @@
     trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
     download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+    save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
     upload: 'M12 16V5M7 9l5-5 5 5M5 20h14',
     print: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z',
     play: 'M8 5l11 7-11 7z',
@@ -121,18 +129,23 @@
   P.logo = () =>
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="17" height="3.2" rx="1"/><rect x="6" y="7.6" width="2.6" height="8.8" rx=".6"/><rect x="10.7" y="7.6" width="2.6" height="8.8" rx=".6"/><rect x="15.4" y="7.6" width="2.6" height="8.8" rx=".6"/><rect x="3.5" y="17.8" width="17" height="3.2" rx="1"/></svg>';
 
-  /* ---------- Opslag (localStorage) ---------- */
+  /* ---------- Opslag ----------
+     In de browser is dat localStorage. De bureaublad-app bewaart hetzelfde in een eigen map op schijf,
+     zodat er geen limiet van de browser geldt; daarnaast kan een document aan een .pillar-bestand
+     gekoppeld zijn (doc.file). */
+  const kv = () => (D ? D.kv : localStorage);
+
   P.store = {
     index() {
       try {
-        return JSON.parse(localStorage.getItem(INDEX_KEY)) || [];
+        return JSON.parse(kv().getItem(INDEX_KEY)) || [];
       } catch (e) {
         return [];
       }
     },
     get(id) {
       try {
-        const raw = localStorage.getItem(DOC_PREFIX + id);
+        const raw = kv().getItem(DOC_PREFIX + id);
         return raw ? JSON.parse(raw) : null;
       } catch (e) {
         return null;
@@ -141,13 +154,15 @@
     save(doc) {
       doc.updated = Date.now();
       try {
-        localStorage.setItem(DOC_PREFIX + doc.id, JSON.stringify(doc));
+        kv().setItem(DOC_PREFIX + doc.id, JSON.stringify(doc));
         const ix = this.index().filter((d) => d.id !== doc.id);
-        ix.unshift({ id: doc.id, type: doc.type, title: doc.title, created: doc.created, updated: doc.updated });
-        localStorage.setItem(INDEX_KEY, JSON.stringify(ix));
+        ix.unshift({ id: doc.id, type: doc.type, title: doc.title, created: doc.created, updated: doc.updated, file: doc.file });
+        kv().setItem(INDEX_KEY, JSON.stringify(ix));
         return true;
       } catch (e) {
-        P.toast('Opslaan mislukt: de browseropslag is vol. Download je bestand om het te bewaren.');
+        P.toast(D
+          ? 'Opslaan mislukt: Pillar kan niet naar de schijf schrijven.'
+          : 'Opslaan mislukt: de browseropslag is vol. Download je bestand om het te bewaren.');
         return false;
       }
     },
@@ -156,8 +171,12 @@
       return this.save(doc) ? doc : null;
     },
     remove(id) {
-      localStorage.removeItem(DOC_PREFIX + id);
-      localStorage.setItem(INDEX_KEY, JSON.stringify(this.index().filter((d) => d.id !== id)));
+      kv().removeItem(DOC_PREFIX + id);
+      kv().setItem(INDEX_KEY, JSON.stringify(this.index().filter((d) => d.id !== id)));
+      if (D) {
+        kv().removeItem(SYNC_PREFIX + id);
+        D.unlink(id);
+      }
     },
     duplicate(id) {
       const d = this.get(id);
@@ -165,19 +184,30 @@
     },
   };
 
-  /* Opent het document uit ?id=…, of maakt een nieuw document (eventueel uit ?template=…). */
+  /* Opent het document uit ?id=…, of maakt een nieuw document (eventueel uit ?template=…).
+     Geeft null als het document al in een ander venster van de bureaublad-app open staat. */
   P.openDoc = function (type, templates) {
     const q = new URLSearchParams(location.search);
     const id = q.get('id');
+    let doc = null;
     if (id) {
       const found = P.store.get(id);
-      if (found && found.type === type) return found;
+      if (found && found.type === type) doc = found;
     }
-    const key = q.get('template');
-    const tpl = (key && templates[key]) || templates.blank;
-    const doc = { id: P.uid(), type, title: tpl.title, created: Date.now(), updated: Date.now(), data: tpl.data() };
-    history.replaceState(null, '', location.pathname + '?id=' + doc.id);
-    if (tpl !== templates.blank) P.store.save(doc);
+    if (!doc) {
+      const key = q.get('template');
+      const tpl = (key && templates[key]) || templates.blank;
+      doc = { id: P.uid(), type, title: tpl.title, created: Date.now(), updated: Date.now(), data: tpl.data() };
+      history.replaceState(null, '', location.pathname + '?id=' + doc.id);
+      if (tpl !== templates.blank) P.store.save(doc);
+    }
+    if (D) {
+      if (!D.claim(doc.id)) {
+        location.replace('index.html');
+        return null;
+      }
+      if (doc.file) reconcile(doc);
+    }
     return doc;
   };
 
@@ -192,7 +222,7 @@
       clearTimeout(timer);
       dirty = false;
       doc.data = collect();
-      P.setStatus(P.store.save(doc) ? 'Opgeslagen op dit apparaat' : 'Niet opgeslagen');
+      afterSave(doc, P.store.save(doc));
     };
     const touch = () => {
       dirty = true;
@@ -201,18 +231,32 @@
       timer = setTimeout(flush, 500);
     };
     touch.flush = flush;
-    window.addEventListener('pagehide', flush);
+    window.addEventListener('pagehide', () => {
+      flush();
+      finalWrite(doc);
+    });
     document.addEventListener('visibilitychange', () => document.hidden && flush());
+    if (D && doc.file && needsWrite) afterSave(doc, true);
     return touch;
   };
 
-  P.setStatus = function (text) {
+  P.setStatus = function (text, tip) {
     const n = document.querySelector('.ab-status');
-    if (n) n.textContent = text;
+    if (!n) return;
+    n.textContent = text;
+    n.title = tip || '';
+  };
+
+  /* Zet de statusregel voor een document dat net is geopend; fresh is de tekst voor een nieuw document. */
+  P.showStatus = function (doc, fresh) {
+    if (D && doc.file) P.setStatus('Opgeslagen in ' + fileName(doc.file), doc.file);
+    else if (!P.store.get(doc.id)) P.setStatus(fresh);
+    else P.setStatus(D ? 'Nog niet als bestand opgeslagen' : 'Opgeslagen op dit apparaat');
   };
 
   /* ---------- Bestanden ---------- */
   P.download = function (filename, content, mime) {
+    if (D) return exportToDisk(filename, content);
     const blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
     const a = P.el('a', { href: URL.createObjectURL(blob), download: filename });
     document.body.append(a);
@@ -266,25 +310,301 @@
     });
   };
 
+  /* De inhoud van een .pillar-bestand. */
+  const payloadText = (doc) => JSON.stringify({ pillar: 1, type: doc.type, title: doc.title, data: doc.data });
+
+  function parsePayload(text) {
+    let payload;
+    try {
+      payload = JSON.parse(text);
+    } catch (e) {
+      return null;
+    }
+    return payload && P.APPS[payload.type] && payload.data != null && typeof payload.data === 'object' ? payload : null;
+  }
+
+  const payloadTitle = (payload, name) => String(payload.title || name.replace(/\.pillar$/i, '')).slice(0, 200);
+
   P.exportPillarFile = function (doc) {
-    const payload = { pillar: 1, type: doc.type, title: doc.title, data: doc.data };
-    P.download(P.safeName(doc.title) + '.pillar', JSON.stringify(payload), 'application/json');
+    P.download(P.safeName(doc.title) + '.pillar', payloadText(doc), 'application/json');
   };
 
   /* Leest een .pillar-bestand en maakt er een nieuw document van. */
   P.importPillarFile = async function (file) {
-    let payload;
-    try {
-      payload = JSON.parse(await file.text());
-    } catch (e) {
-      payload = null;
-    }
-    if (!payload || !P.APPS[payload.type] || payload.data == null || typeof payload.data !== 'object') {
+    const payload = parsePayload(await file.text());
+    if (!payload) {
       P.toast('Dit is geen geldig Pillar-bestand.');
       return null;
     }
-    const title = String(payload.title || file.name.replace(/\.pillar$/i, '')).slice(0, 200);
-    return P.store.create(payload.type, title, payload.data);
+    return P.store.create(payload.type, payloadTitle(payload, file.name), payload.data);
+  };
+
+  /* ---------- Bestanden op schijf (bureaublad-app) ----------
+     Een document dat aan een .pillar-bestand gekoppeld is, wordt bij elke wijziging ook naar dat
+     bestand geschreven. De sync-notitie onthoudt hoe het bestand er na de laatste keer schrijven
+     uitzag, zodat Pillar merkt of het daarna buiten Pillar is veranderd. */
+  let needsWrite = false; // Pillars eigen kopie is nieuwer dan het bestand
+  let unsynced = false; // er is opgeslagen zonder dat het bestand al is bijgewerkt
+  let writing = false;
+  let queued = false;
+  let writeFailed = false;
+  let conflicted = false; // het bestand is buiten Pillar veranderd terwijl het hier open staat
+  const CONFLICT = 'Niet opgeslagen: bestand is buiten Pillar gewijzigd';
+
+  function getSync(id) {
+    try {
+      return JSON.parse(kv().getItem(SYNC_PREFIX + id));
+    } catch (e) {
+      return null;
+    }
+  }
+  function setSync(id, mtime, updated) {
+    try {
+      kv().setItem(SYNC_PREFIX + id, JSON.stringify({ mtime, updated }));
+    } catch (e) { /* zonder notitie leest Pillar het bestand de volgende keer opnieuw in */ }
+  }
+
+  function dropLink(doc) {
+    D.unlink(doc.id);
+    delete doc.file;
+    P.store.save(doc);
+  }
+
+  /* Vergelijkt een gekoppeld document met het bestand op schijf, vlak voordat het wordt getoond. */
+  function reconcile(doc) {
+    const name = fileName(doc.file);
+    const res = D.read(doc.id);
+    if (!res || !res.ok) {
+      if (!res || res.reason === 'unlinked') {
+        delete doc.file;
+        P.store.save(doc);
+      } else if (res.reason === 'missing') {
+        P.toast('“' + name + '” staat niet meer op de oude plek. Bij je volgende wijziging slaat Pillar het daar opnieuw op.', 7000);
+      } else {
+        P.toast('Kan “' + name + '” niet lezen: ' + res.message + '. Je ziet de versie die Pillar zelf bewaarde.', 7000);
+      }
+      return;
+    }
+    const sync = getSync(doc.id);
+    if (sync && sync.mtime === res.mtime) {
+      needsWrite = doc.updated > sync.updated;
+      return;
+    }
+    /* Het bestand is buiten Pillar veranderd (of nog nooit vergeleken). */
+    const payload = parsePayload(res.text);
+    if (!payload || payload.type !== doc.type) {
+      dropLink(doc);
+      P.toast('“' + name + '” is buiten Pillar vervangen. Je ziet de versie die Pillar zelf bewaarde; kies Opslaan om die als bestand op te slaan.', 8000);
+      return;
+    }
+    const title = payloadTitle(payload, name);
+    if (title !== doc.title || JSON.stringify(payload.data) !== JSON.stringify(doc.data)) {
+      if (!sync || doc.updated > sync.updated) {
+        P.store.create(doc.type, doc.title + ' (niet-opgeslagen versie)', doc.data);
+        P.toast('“' + name + '” is buiten Pillar gewijzigd. Je eigen laatste versie staat apart bij je recente bestanden.', 8000);
+      }
+      doc.title = title;
+      doc.data = payload.data;
+      P.store.save(doc);
+    }
+    setSync(doc.id, res.mtime, doc.updated);
+  }
+
+  function written(doc, res, stamp) {
+    if (res && res.ok) {
+      setSync(doc.id, res.mtime, stamp);
+      if (doc.updated === stamp) unsynced = false;
+      writeFailed = false;
+      needsWrite = false;
+      conflicted = false;
+      P.setStatus('Opgeslagen in ' + fileName(doc.file), doc.file);
+      return true;
+    }
+    if (res && res.reason === 'changed') {
+      P.setStatus(CONFLICT, doc.file);
+      if (!conflicted) {
+        conflicted = true;
+        resolveConflict(doc);
+      }
+      return false;
+    }
+    if (res && res.reason === 'unlinked') {
+      delete doc.file;
+      P.store.save(doc);
+      P.setStatus('Nog niet als bestand opgeslagen');
+      return false;
+    }
+    P.setStatus('Niet opgeslagen in bestand', doc.file);
+    if (!writeFailed) {
+      P.toast('Opslaan in “' + fileName(doc.file) + '” mislukt: ' + ((res && res.message) || 'onbekende fout') + '. Pillar bewaart je werk zelf en probeert het bij de volgende wijziging opnieuw.', 8000);
+    }
+    writeFailed = true;
+    return false;
+  }
+
+  /* Het bestand is op schijf veranderd terwijl het hier open stond. Pillar overschrijft het niet
+     vanzelf; de gebruiker kiest. Wie het venster wegklikt, krijgt de vraag opnieuw bij Opslaan. */
+  async function resolveConflict(doc) {
+    const name = fileName(doc.file);
+    const sel = getSelection();
+    const caret = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+    const active = document.activeElement;
+    const choice = await P.dialog({
+      title: 'Bestand is buiten Pillar gewijzigd',
+      wide: true,
+      content: P.el('p', {
+        text: '“' + name + '” is op schijf veranderd terwijl je eraan werkte, bijvoorbeeld door een collega of door synchronisatie. ' +
+          'Jouw wijzigingen staan nog niet in het bestand. Laad je de versie van schijf, dan bewaart Pillar jouw versie apart bij je recente bestanden.',
+      }),
+      buttons: [
+        { label: 'Versie van schijf laden', value: 'disk' },
+        { label: 'Opslaan als kopie…', value: 'copy' },
+        { label: 'Mijn versie opslaan', primary: true, value: 'mine' },
+      ],
+    });
+    if (choice === 'disk') return location.reload();
+    /* Het venster verscheen midden in het typen: zet de cursor terug waar die stond. */
+    if (active && active.isConnected) {
+      active.focus({ preventScroll: true });
+      if (caret) {
+        sel.removeAllRanges();
+        sel.addRange(caret);
+      }
+    }
+    if (choice === 'mine') return P.files.writeNow(doc, 'Opgeslagen in ' + name, true);
+    if (choice === 'copy') return P.files.saveAs(doc);
+  }
+
+  /* Schrijft het document naar het gekoppelde bestand; nooit twee schrijfacties tegelijk. */
+  function writeThrough(doc) {
+    if (writing) {
+      queued = true;
+      return;
+    }
+    writing = true;
+    const stamp = doc.updated;
+    D.write(doc.id, payloadText(doc))
+      .then((res) => written(doc, res, stamp), () => written(doc, null, stamp))
+      .then(() => {
+        const again = queued && doc.file && !conflicted;
+        writing = false;
+        queued = false;
+        if (again) writeThrough(doc);
+      });
+  }
+
+  /* Na elke keer automatisch opslaan. */
+  function afterSave(doc, ok) {
+    if (!D) return P.setStatus(ok ? 'Opgeslagen op dit apparaat' : 'Niet opgeslagen');
+    if (!doc.file) return P.setStatus(ok ? 'Nog niet als bestand opgeslagen' : 'Niet opgeslagen');
+    unsynced = true;
+    if (conflicted) return P.setStatus(CONFLICT, doc.file);
+    P.setStatus('Opslaan…', doc.file);
+    writeThrough(doc);
+  }
+
+  /* Bij het sluiten van de pagina is er geen tijd om op een antwoord te wachten: schrijf direct. */
+  function finalWrite(doc) {
+    if (!D || !doc.file || !(unsynced || writing || queued)) return;
+    const res = D.writeSync(doc.id, payloadText(doc));
+    if (res && res.ok) {
+      setSync(doc.id, res.mtime, doc.updated);
+      unsynced = false;
+    }
+  }
+
+  async function exportToDisk(filename, content) {
+    const data = content instanceof Blob ? new Uint8Array(await content.arrayBuffer()) : String(content);
+    report(await D.exportFile(filename, data));
+  }
+  function report(res) {
+    if (!res) return;
+    P.toast(res.error ? 'Opslaan mislukt: ' + res.error + '.' : 'Opgeslagen als ' + res.name, res.error ? 7000 : 0);
+  }
+
+  P.files = {
+    /* Openen…: in de browser via een bestandskiezer, in de bureaublad-app rechtstreeks van schijf. */
+    async open() {
+      if (D) {
+        const f = await D.open();
+        if (f) P.files.openFromDisk(f);
+        return;
+      }
+      const f = await P.pickFile('.pillar,application/json');
+      const d = f && (await P.importPillarFile(f));
+      if (d) location.href = P.urlFor(d);
+    },
+
+    /* Opent een bestand dat het hoofdproces heeft ingelezen. Geeft true als de pagina wisselt. */
+    openFromDisk(f) {
+      if (!f.ok) {
+        P.toast('Kan “' + f.name + '” niet openen: ' + f.message + '.', 7000);
+        return false;
+      }
+      const payload = parsePayload(f.text);
+      if (!payload) {
+        P.toast('“' + f.name + '” is geen geldig Pillar-bestand.', 6000);
+        return false;
+      }
+      /* Staat dit bestand al in de lijst, dan gaat hetzelfde document open; openDoc haalt de versie van schijf erbij. */
+      let doc = f.docId ? P.store.get(f.docId) : null;
+      if (doc && doc.type !== payload.type) {
+        delete doc.file;
+        P.store.save(doc);
+        doc = null;
+      }
+      if (!doc) {
+        doc = P.store.create(payload.type, payloadTitle(payload, f.name), payload.data);
+        if (!doc) return false;
+        if (D.adopt(f.path, doc.id)) {
+          doc.file = f.path;
+          P.store.save(doc);
+          setSync(doc.id, f.mtime, doc.updated);
+        }
+      }
+      location.href = P.urlFor(doc);
+      return true;
+    },
+
+    /* Het bestand waarmee de app is gestart (dubbelklik in de Verkenner), als dat er is. */
+    openPending() {
+      const f = D && D.takePending();
+      return !!f && P.files.openFromDisk(f);
+    },
+
+    /* Opslaan als…: de gebruiker kiest een plek; daarna hoort het document bij dat bestand. */
+    async saveAs(doc) {
+      const picked = await D.pickSave(doc.id, P.safeName(doc.title) + '.pillar');
+      if (!picked) return false;
+      const base = picked.name.replace(/\.pillar$/i, '').slice(0, 120);
+      if (base && base !== P.safeName(doc.title)) {
+        doc.title = base;
+        if (P.refreshTitle) P.refreshTitle();
+      }
+      doc.file = picked.path;
+      P.store.save(doc);
+      return P.files.writeNow(doc, 'Opgeslagen als ' + picked.name);
+    },
+
+    async writeNow(doc, message, force) {
+      const stamp = doc.updated;
+      const res = await D.write(doc.id, payloadText(doc), force).catch(() => null);
+      const ok = written(doc, res, stamp);
+      if (ok) P.toast(message);
+      return ok;
+    },
+
+    /* Opslaan (Ctrl+S). Roep eerst de flush van de app aan, zodat doc.data actueel is. */
+    save(doc, as) {
+      if (!D) return P.toast('Opgeslagen op dit apparaat');
+      if (as || !doc.file) return P.files.saveAs(doc);
+      if (conflicted) return resolveConflict(doc);
+      return P.files.writeNow(doc, 'Opgeslagen in ' + fileName(doc.file));
+    },
+
+    async exportPdf(doc) {
+      report(await D.exportPdf(P.safeName(doc.title) + '.pdf'));
+    },
   };
 
   /* ---------- HTML opschonen ---------- */
@@ -335,7 +655,7 @@
 
   /* ---------- Toast ---------- */
   let toastTimer;
-  P.toast = function (msg) {
+  P.toast = function (msg, ms) {
     let n = document.querySelector('.toast');
     if (!n) {
       n = P.el('div', { class: 'toast', role: 'status' });
@@ -344,7 +664,7 @@
     n.textContent = msg;
     requestAnimationFrame(() => n.classList.add('show'));
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => n.classList.remove('show'), 3200);
+    toastTimer = setTimeout(() => n.classList.remove('show'), ms || 3200);
   };
 
   /* ---------- Menu's ---------- */
@@ -544,6 +864,10 @@
       document.title = opts.doc.title + ' – Pillar ' + app.name;
     };
     setTitle();
+    P.refreshTitle = () => {
+      title.value = opts.doc.title;
+      setTitle();
+    };
     title.addEventListener('change', () => {
       opts.doc.title = title.value.trim() || 'Naamloos';
       title.value = opts.doc.title;
@@ -558,7 +882,9 @@
       menus.append(b);
     }
     const actions = P.el('div', { class: 'ab-actions' });
-    for (const a of opts.actions || []) {
+    const buttons = (opts.actions || []).slice();
+    if (D && opts.file) buttons.unshift({ label: 'Opslaan', icon: 'save', title: 'Opslaan als bestand op je pc (Ctrl+S)', onClick: () => opts.file.save(false) });
+    for (const a of buttons) {
       const b = P.el('button', { type: 'button', class: 'btn' + (a.primary ? ' primary' : ''), title: a.title || '' });
       if (a.icon) b.insertAdjacentHTML('beforeend', P.icon(a.icon));
       b.append(a.label);
@@ -577,25 +903,48 @@
     return { titleInput: title };
   };
 
-  /* Standaard Bestand-menu-onderdelen die elke app deelt. */
+  /* Standaard Bestand-menu-onderdelen die elke app deelt. flush brengt doc.data op de laatste stand.
+     De onderdelen die alleen in de bureaublad-app bestaan zijn in de browser leeg; het menu slaat die over. */
   P.fileMenuCommon = function (doc, flush) {
+    const newDoc = () => (location.href = P.APPS[doc.type].page);
+    const save = (as) => {
+      flush();
+      return P.files.save(doc, as);
+    };
+    if (D) {
+      document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || document.querySelector('dialog[open]')) return;
+        const k = e.key.toLowerCase();
+        if (k !== 'o' && k !== 'n' && k !== 'p') return;
+        e.preventDefault();
+        if (k === 'o') P.files.open();
+        else if (k === 'n') newDoc();
+        else window.print();
+      });
+    }
     return {
-      newDoc: { label: 'Nieuw', icon: 'file', action: () => (location.href = P.APPS[doc.type].page) },
-      openPillar: {
-        label: 'Pillar-bestand openen…', icon: 'folder',
-        action: async () => {
-          const f = await P.pickFile('.pillar,application/json');
-          if (!f) return;
-          const d = await P.importPillarFile(f);
-          if (d) location.href = P.urlFor(d);
+      save,
+      newDoc: { label: 'Nieuw', icon: 'file', kbd: D && 'Ctrl+N', action: newDoc },
+      openPillar: { label: D ? 'Openen…' : 'Pillar-bestand openen…', icon: 'folder', kbd: D && 'Ctrl+O', action: () => P.files.open() },
+      savePillar: D
+        ? { label: 'Opslaan', icon: 'save', kbd: 'Ctrl+S', action: () => save(false) }
+        : {
+          label: 'Downloaden als Pillar-bestand (.pillar)', icon: 'download',
+          action: () => {
+            flush();
+            P.exportPillarFile(doc);
+          },
         },
-      },
-      savePillar: {
-        label: 'Downloaden als Pillar-bestand (.pillar)', icon: 'download',
+      saveAs: D && { label: 'Opslaan als…', icon: 'save', kbd: 'Ctrl+Shift+S', action: () => save(true) },
+      pdf: D && {
+        label: 'Exporteren als pdf…', icon: 'download',
         action: () => {
           flush();
-          P.exportPillarFile(doc);
+          P.files.exportPdf(doc);
         },
+      },
+      get reveal() {
+        return D && doc.file ? { label: 'Bestand in map tonen', icon: 'folder', action: () => D.reveal(doc.id) } : null;
       },
       toHub: { label: 'Alle bestanden', icon: 'grid', action: () => (location.href = 'index.html') },
     };

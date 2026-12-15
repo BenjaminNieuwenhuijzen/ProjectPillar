@@ -131,6 +131,7 @@
 
   /* ---------- Document laden ---------- */
   const doc = P.openDoc('sheets', templates);
+  if (!doc) return;
   let book = doc.data;
   if (!book || !Array.isArray(book.sheets) || !book.sheets.length) book = doc.data = templates.blank.data();
   for (const s of book.sheets) {
@@ -1154,9 +1155,7 @@
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      if (edit) endEdit(true, 0, 0);
-      touch.flush();
-      P.toast('Opgeslagen op dit apparaat');
+      common.save(e.shiftKey);
     }
   });
 
@@ -1521,19 +1520,22 @@
     doc.data = book;
   });
   P.mountAppBar({
-    type: 'sheets', doc, onTitle: touch,
+    type: 'sheets', doc, onTitle: touch, file: common,
     menus: [
       {
         label: 'Bestand',
-        items: [
+        items: () => [
           common.newDoc,
           common.openPillar,
           { label: 'CSV-bestand importeren…', icon: 'upload', action: importCSV },
           '-',
           common.savePillar,
-          { label: 'Dit blad downloaden als CSV', icon: 'download', action: exportCSV },
+          common.saveAs,
+          { label: 'Dit blad ' + P.exportVerb.toLowerCase() + ' als CSV', icon: 'download', action: exportCSV },
+          common.pdf,
           '-',
           { label: 'Afdrukken of opslaan als pdf', icon: 'print', kbd: 'Ctrl+P', action: () => window.print() },
+          common.reveal,
           '-',
           common.toHub,
         ],
@@ -1580,7 +1582,7 @@
   paint();
   renderTabs();
   updateSel(false);
-  P.setStatus(P.store.get(doc.id) ? 'Opgeslagen op dit apparaat' : 'Nieuwe spreadsheet');
+  P.showStatus(doc, 'Nieuwe spreadsheet');
   wrap.focus({ preventScroll: true });
   window.addEventListener('resize', () => updateSel(false));
 })();

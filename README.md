@@ -1,6 +1,6 @@
 # Pillar
 
-Pillar is een kantoorsuite die volledig in de browser draait: drie apps onder één dak, zonder installatie en zonder account.
+Pillar is een kantoorsuite met drie apps onder één dak, zonder account. Pillar draait in de browser zonder installatie, en is er ook als [app voor Windows](#pillar-voor-windows) die je bestanden gewoon op je eigen schijf opslaat.
 
 **Demo:** https://benjaminnieuwenhuijzen.github.io/ProjectPillar/ (bereikbaar zodra GitHub Pages aanstaat, zie [Demo publiceren](#demo-publiceren))
 
@@ -15,7 +15,48 @@ Elke app heeft sjablonen (brief, notulen, verslag, begroting, urenstaat, factuur
 ## Hoe het werkt
 
 - Pillar is een statische site: gewone HTML, CSS en JavaScript, zonder bouwstap en zonder externe bibliotheken.
-- Bestanden worden bewaard in de opslag van je browser (`localStorage`). Ze verlaten je apparaat niet, maar staan dus ook alleen in die ene browser. Gebruik **Bestand → Downloaden als Pillar-bestand** om een bestand te bewaren of naar een ander apparaat mee te nemen.
+- In de browser worden bestanden bewaard in de opslag van je browser (`localStorage`). Ze verlaten je apparaat niet, maar staan dus ook alleen in die ene browser. Gebruik **Bestand → Downloaden als Pillar-bestand** om een bestand te bewaren of naar een ander apparaat mee te nemen.
+- De Windows-app toont dezelfde pagina's in een eigen venster en kan daarnaast lezen en schrijven op je schijf.
+
+## Pillar voor Windows
+
+De Windows-app is dezelfde Pillar, met echte bestanden:
+
+- **Opslaan (Ctrl+S)** vraagt de eerste keer waar het bestand moet komen en slaat het op als `.pillar`-bestand. Daarna schrijft Pillar elke wijziging vanzelf naar dat bestand; in de balk bovenin staat waar het is opgeslagen.
+- **Opslaan als… (Ctrl+Shift+S)** maakt een kopie onder een andere naam of op een andere plek en werkt daarin verder.
+- **Openen… (Ctrl+O)** opent een `.pillar`-bestand van je schijf. Na installatie kan dat ook door in de Verkenner op een `.pillar`-bestand te dubbelklikken.
+- **Exporteren** naar `.html`, `.doc`, `.txt`, `.csv` en `.pdf` vraagt telkens waar het bestand moet komen.
+- Is een bestand buiten Pillar veranderd (bijvoorbeeld via OneDrive of een collega), dan opent Pillar de versie van schijf. Had je zelf ook nog wijzigingen die niet in het bestand stonden, dan vind je die apart terug bij je recente bestanden. Verandert het bestand terwijl je het open hebt, dan overschrijft Pillar het niet vanzelf maar vraagt wat je wilt: jouw versie opslaan, een kopie maken of de versie van schijf laden.
+- Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf in `%APPDATA%\Pillar`, zodat er niets verloren gaat als je het venster sluit.
+
+### Downloaden en installeren
+
+Bij elke wijziging bouwt GitHub de app opnieuw. Ga naar [Actions → Windows-app](../../actions/workflows/windows-app.yml), open de nieuwste geslaagde run en download onderaan het artefact **Pillar-voor-Windows**. In het zipbestand zitten twee versies:
+
+| Bestand | Waarvoor |
+| --- | --- |
+| `Pillar-Setup-<versie>.exe` | Installeert Pillar voor jouw gebruiker (geen beheerdersrechten nodig), met een snelkoppeling in het startmenu en de koppeling met `.pillar`-bestanden |
+| `Pillar-<versie>-draagbaar.exe` | Start Pillar zonder te installeren, bijvoorbeeld vanaf een usb-stick |
+
+De app is niet digitaal ondertekend. Windows toont daarom bij de eerste start de melding "Uw pc wordt beschermd"; kies **Meer informatie → Toch uitvoeren**.
+
+### Zelf bouwen
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+`npm start` opent de app vanuit de broncode. De installer en de draagbare versie bouw je met:
+
+```bash
+npm run dist
+```
+
+De bestanden komen in de map `dist/`. De installer bouw je op Windows; de draagbare versie lukt ook op Linux.
 
 ## Demo publiceren
 
@@ -37,11 +78,19 @@ Open daarna http://localhost:8000 in je browser.
 
 ## Tests
 
-De formule-engine van Sheets heeft eigen tests:
+De formule-engine van Sheets en de hulpfuncties van de Windows-app hebben eigen tests:
 
 ```bash
-node --test tests/formula.test.js
+npm test
 ```
+
+Een tweede set start de echte app en controleert wat er op schijf komt te staan (opslaan, automatisch bijwerken, heropenen, exporteren):
+
+```bash
+npm run test:desktop
+```
+
+Op Linux zonder beeldscherm zet je daar `xvfb-run -a` voor.
 
 ## Opbouw
 
@@ -53,12 +102,16 @@ slides.html     Pillar Slides
 css/            stijlen (pillar.css is gedeeld)
 js/core.js      gedeelde kern: opslag, menu's, dialogen, bestanden
 js/formula.js   formule-engine van Sheets
-tests/          tests voor de formule-engine
+desktop/        de Windows-app: main.js (vensters en bestanden), preload.js (brug naar de pagina's), lib.js (hulpfuncties)
+build/          pictogram voor de installer
+tests/          tests voor de formule-engine en de Windows-app
+.github/        workflow die de Windows-app test en bouwt
 ```
 
 ## Bekende beperkingen van V1
 
-- Geen samenwerking of synchronisatie: alles staat lokaal in één browser.
+- Geen samenwerking of synchronisatie: in de browser staat alles lokaal in die ene browser, in de Windows-app in bestanden op je eigen schijf.
+- De Windows-app is niet digitaal ondertekend en werkt zichzelf niet bij; een nieuwe versie installeer je over de oude heen.
 - Bestanden van Microsoft Office (`.docx`, `.xlsx`, `.pptx`) kunnen nog niet worden geopend of opgeslagen.
 - Sheets heeft nog geen grafieken, samengevoegde cellen of celranden.
 - Write werkt met één doorlopende pagina; pagina-einden zie je pas bij het afdrukken.

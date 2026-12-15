@@ -3,6 +3,21 @@
   'use strict';
   const P = Pillar;
   const el = P.el;
+  const D = P.desktop;
+
+  /* De bureaublad-app is gestart met een bestand uit de Verkenner: sla de startpagina over. */
+  if (P.files.openPending()) {
+    document.body.style.visibility = 'hidden';
+    return;
+  }
+  if (D) {
+    document.title = 'Pillar';
+    document.querySelector('.badge').textContent = 'Desktop-app · V1';
+    document.querySelector('.hero p').textContent =
+      'Schrijf, reken en presenteer op je eigen pc, zonder account. Kies Opslaan om een bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
+    document.querySelector('.hub-foot span').textContent =
+      'Pillar V1. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
+  }
 
   const APPS = [
     {
@@ -104,13 +119,19 @@
           el('span', { class: 'doc-badge', style: { background: app.color }, html: P.icon(ICON[d.type]) }),
           el('span', { class: 'doc-main' },
             el('div', { class: 'doc-name', text: d.title }),
-            el('div', { class: 'doc-kind', text: app.kind + ' · Pillar ' + app.name })
+            el('div', { class: 'doc-kind', title: d.file || null, text: app.kind + ' · Pillar ' + app.name + where(d) })
           ),
           el('span', { class: 'doc-time', text: 'Bewerkt ' + P.timeAgo(d.updated) }),
           more
         )
       );
     }
+  }
+
+  /* In de bureaublad-app: waar het bestand op schijf staat. */
+  function where(d) {
+    if (!D) return '';
+    return ' · ' + (d.file || 'nog niet als bestand opgeslagen');
   }
 
   function actions(d) {
@@ -135,20 +156,33 @@
           render();
         },
       },
-      {
-        label: 'Downloaden (.pillar)', icon: 'download',
-        action: () => {
-          const doc = P.store.get(d.id);
-          if (doc) P.exportPillarFile(doc);
+      D
+        ? {
+          label: d.file ? 'Opslaan als…' : 'Opslaan als bestand…', icon: 'save',
+          action: async () => {
+            const doc = P.store.get(d.id);
+            if (doc && (await P.files.saveAs(doc))) render();
+          },
+        }
+        : {
+          label: 'Downloaden (.pillar)', icon: 'download',
+          action: () => {
+            const doc = P.store.get(d.id);
+            if (doc) P.exportPillarFile(doc);
+          },
         },
-      },
+      D && d.file ? { label: 'Bestand in map tonen', icon: 'folder', action: () => D.reveal(d.id) } : null,
       '-',
       {
         label: 'Verwijderen', icon: 'trash', danger: true,
         action: async () => {
           const ok = await P.confirm({
             title: 'Bestand verwijderen?',
-            text: '“' + d.title + '” wordt definitief uit deze browser verwijderd.',
+            text: !D
+              ? '“' + d.title + '” wordt definitief uit deze browser verwijderd.'
+              : d.file
+                ? '“' + d.title + '” verdwijnt uit de lijst van Pillar. Het bestand op je schijf blijft staan.'
+                : '“' + d.title + '” is nog niet als bestand opgeslagen en wordt definitief verwijderd.',
             okLabel: 'Verwijderen', danger: true,
           });
           if (!ok) return;
@@ -160,12 +194,16 @@
     ];
   }
 
-  document.getElementById('btn-open').addEventListener('click', async () => {
-    const f = await P.pickFile('.pillar,application/json');
-    if (!f) return;
-    const d = await P.importPillarFile(f);
-    if (d) location.href = P.urlFor(d);
-  });
+  document.getElementById('btn-open').addEventListener('click', () => P.files.open());
+  if (D) {
+    D.onLibraryChanged(render);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'o' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        P.files.open();
+      }
+    });
+  }
 
   window.addEventListener('pageshow', render);
   window.addEventListener('storage', render);
