@@ -53,7 +53,8 @@
       "target": [
         "nsis",
         "portable"
-      ]
+      ],
+      "icon": "build/icons/pillar.ico"
     },
     "nsis": {
       "artifactName": "Pillar-Setup-${version}.${ext}",

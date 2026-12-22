@@ -42,17 +42,31 @@ for (const type of Object.keys(lib.APPS)) {
   const lnk = path.join(startMenu, 'Pillar ' + lib.APPS[type] + '.lnk');
   present(fs.existsSync(lnk), 'snelkoppeling Pillar ' + lib.APPS[type]);
   if (!gone && fs.existsSync(lnk)) {
-    /* Een .lnk bewaart doel en argumenten als UTF-16; kijk of de juiste app erin staat. */
-    const raw = fs.readFileSync(lnk).toString('utf16le');
-    expect(raw.includes('--app=' + type), 'snelkoppeling Pillar ' + lib.APPS[type] + ' start niet met --app=' + type);
+    /* Een .lnk bewaart argumenten en taakbalk-ID als UTF-16 (of als gewone tekst in oude vorm);
+       zoek op bytes, want de tekst begint niet altijd op een even positie. */
+    const raw = fs.readFileSync(lnk);
+    const has = (text) => raw.includes(Buffer.from(text, 'utf16le')) || raw.includes(Buffer.from(text, 'latin1'));
+    expect(has('--app=' + type), 'snelkoppeling Pillar ' + lib.APPS[type] + ' start niet met --app=' + type);
+    expect(has('app.pillar.desktop.' + type), 'snelkoppeling Pillar ' + lib.APPS[type] + ' heeft geen eigen taakbalk-ID');
   }
 }
 
-/* .pillar-bestanden horen bij Pillar. */
-const pillarKey = reg('HKCU\\Software\\Classes\\.pillar', '');
-present(pillarKey, 'de koppeling van .pillar-bestanden');
-/* Een antwoord op een formulier is een eigen bestandstype van Pillar: dubbelklikken opent het. */
-present(reg('HKCU\\Software\\Classes\\.pillarantwoord', ''), 'de koppeling van .pillarantwoord-bestanden');
+/* .pillar-bestanden en antwoorden op een formulier zijn eigen bestandstypen van Pillar: dubbelklikken
+   opent ze. Na het de-installeren laat de installer de sleutel van de extensie leeg achter; het gaat erom
+   dat die nergens meer naar verwijst. */
+function defaultOf(key) {
+  const out = reg(key, '');
+  const m = out && /REG_SZ[ \t]+(\S.*?)\s*$/m.exec(out);
+  return m && !/^\(.*\)$/.test(m[1]) ? m[1] : '';
+}
+for (const ext of ['pillar', 'pillarantwoord']) {
+  const progId = defaultOf('HKCU\\Software\\Classes\\.' + ext);
+  present(progId, 'de koppeling van .' + ext + '-bestanden');
+  if (!gone && progId) {
+    const cmd = defaultOf('HKCU\\Software\\Classes\\' + progId + '\\shell\\open\\command');
+    expect(/Pillar\.exe/i.test(cmd) && cmd.includes('%1'), '.' + ext + '-bestanden openen niet met Pillar.exe (' + (cmd || 'geen opdracht') + ')');
+  }
+}
 
 /* Office- en tekstbestanden: Pillar staat bij "Openen met", maar neemt de standaard-app niet over. */
 const soorten = { Documenten: 'Write', Spreadsheets: 'Sheets', Presentaties: 'Slides' };
