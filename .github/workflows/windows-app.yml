@@ -45,9 +45,12 @@ jobs:
         run: npm test
       - name: Tests van de app zelf
         run: npm run test:desktop
+      # Ook als een test faalt, wordt de installer gebouwd en beproefd: zo laat één run alles zien wat er mis is.
       - name: Installer en draagbare versie bouwen
+        if: ${{ !cancelled() }}
         run: npm run dist
       - name: Installer uitvoeren (stil)
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $setup = Get-ChildItem dist/Pillar-Setup-*.exe | Select-Object -First 1
@@ -55,13 +58,16 @@ jobs:
           $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "De installer eindigde met code $($p.ExitCode)" }
       - name: Controleren wat er is geïnstalleerd
+        if: ${{ !cancelled() }}
         run: node tests/installed-check.js
       - name: De geïnstalleerde app testen
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $env:PILLAR_EXE = Join-Path $env:LOCALAPPDATA 'Programs\Pillar\Pillar.exe'
           node --test --test-concurrency=1 tests/suite.e2e.js
       - name: De-installeren (stil)
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           Get-Process Pillar -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -71,6 +77,7 @@ jobs:
           for ($i = 0; $i -lt 60 -and (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Pillar\Pillar.exe')); $i++) { Start-Sleep -Seconds 1 }
           Start-Sleep -Seconds 3
       - name: Controleren dat alles is opgeruimd
+        if: ${{ !cancelled() }}
         run: node tests/installed-check.js weg
       - uses: actions/upload-artifact@v6
         with:
