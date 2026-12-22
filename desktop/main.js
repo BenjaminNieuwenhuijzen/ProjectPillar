@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const lib = require('./lib');
+const mail = require('./mail');
 
 const ROOT = path.join(__dirname, '..');
 const HUB = 'pillar://app/index.html';
@@ -417,12 +418,32 @@ function registerIpc() {
     }
   });
 
+  /* Pillar Mail: het venster noemt een methode en parameters; desktop/mail.js doet het werk. */
+  handle('mail:call', (e, method, params) => mail.call(mailContext, e, method, params));
+
   handle('file:reveal', (e, docId) => {
     const file = lib.validId(docId) && links[docId];
     if (file && fs.existsSync(file)) shell.showItemInFolder(file);
     return !!file;
   });
 }
+
+/* Wat desktop/mail.js van het hoofdproces nodig heeft. */
+const mailContext = {
+  userFile,
+  explain: lib.explain,
+  winOf: (event) => BrowserWindow.fromWebContents(event.sender),
+  /* Stuurt een melding naar alle vensters die Mail tonen. */
+  emit(payload) {
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (!w.webContents.isDestroyed()) w.webContents.send('mail:event', payload);
+    }
+  },
+  lastDir: () => lastDir || app.getPath('documents'),
+  setLastDir(dir) {
+    lastDir = dir;
+  },
+};
 
 function notifyOthers(sender) {
   for (const w of BrowserWindow.getAllWindows()) {

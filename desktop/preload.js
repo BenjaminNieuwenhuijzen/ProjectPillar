@@ -5,6 +5,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const listeners = [];
 ipcRenderer.on('library:changed', () => listeners.forEach((fn) => fn()));
+const mailListeners = [];
+ipcRenderer.on('mail:event', (e, payload) => mailListeners.forEach((fn) => fn(payload)));
 
 contextBridge.exposeInMainWorld('pillarDesktop', {
   platform: process.platform,
@@ -35,4 +37,12 @@ contextBridge.exposeInMainWorld('pillarDesktop', {
   exportFile: (name, data) => ipcRenderer.invoke('file:export', name, data),
   exportPdf: (name) => ipcRenderer.invoke('file:export-pdf', name),
   reveal: (docId) => ipcRenderer.invoke('file:reveal', docId),
+
+  /* Pillar Mail: alle aanvragen lopen via één kanaal naar desktop/mail.js; meldingen komen via onEvent terug. */
+  mail: {
+    call: (method, params) => ipcRenderer.invoke('mail:call', method, params),
+    onEvent: (fn) => {
+      mailListeners.push(fn);
+    },
+  },
 });

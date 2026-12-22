@@ -18,6 +18,10 @@
     agenda: { name: 'Agenda', kind: 'Agenda', page: 'agenda.html', color: '#2470c9', icon: 'calendar' },
     base: { name: 'Base', kind: 'Database', page: 'base.html', color: '#5d7c1d', icon: 'database' },
     draw: { name: 'Draw', kind: 'Tekening', page: 'draw.html', color: '#b0409c', icon: 'shapes' },
+    project: { name: 'Project', kind: 'Planning', page: 'project.html', color: '#cc5a14', icon: 'gantt' },
+    forms: { name: 'Forms', kind: 'Formulier', page: 'forms.html', color: '#128a5c', icon: 'form' },
+    /* Mail heeft geen documenten: single betekent één app zonder eigen bestanden. */
+    mail: { name: 'Mail', kind: 'E-mail', page: 'mail.html', color: '#46618f', icon: 'mail', single: true },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -136,6 +140,23 @@
   ICONS.calendar = 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4';
   ICONS.database = 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3';
   ICONS.help = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01';
+
+  ICONS.gantt = 'M4 4v16h16M8 7.5h7M10.5 11.5h8M8 15.5h5';
+  ICONS.form = 'M6 3h12v18H6zM9 8h.01M12 8h3M9 12h.01M12 12h3M9 16h.01M12 16h3';
+  ICONS.send = 'M4 12l16-7-6 15-3-6zM11 14l9-9';
+  ICONS.reply = 'M10 6l-6 6 6 6M4 12h9a7 7 0 0 1 7 7';
+  ICONS.inbox = 'M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2.5h4l1-2.5h5';
+  ICONS.attach = 'M19 11.5l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.5 0 0 1-2.2-2.1L14 8';
+  ICONS.chart = 'M4 4v16h16M8 16v-5M12 16V8M16 16v-3';
+  ICONS.settings = 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1';
+  ICONS.refresh = 'M20 5v5h-5M4 19v-5h5M19.5 10A8 8 0 0 0 5.3 7.5M4.5 14a8 8 0 0 0 14.2 2.5';
+  ICONS.eye = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z';
+  ICONS.flag = 'M5 21V4M5 5h12l-2.5 4 2.5 4H5';
+  ICONS.clock = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2';
+  ICONS.users = 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.600-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 4.7a3.5 3.5 0 0 1 0 6.6M18 15.3c1.9.700 3.1 2.3 3.5 4.7';
+
+  /* Een app kan eigen pictogrammen toevoegen: P.addIcons({ naam: 'svg-pad' }). */
+  P.addIcons = (map) => Object.assign(ICONS, map);
 
   P.icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 
@@ -340,7 +361,7 @@
     } catch (e) {
       return null;
     }
-    return payload && P.APPS[payload.type] && payload.data != null && typeof payload.data === 'object' ? payload : null;
+    return payload && P.APPS[payload.type] && !P.APPS[payload.type].single && payload.data != null && typeof payload.data === 'object' ? payload : null;
   }
 
   const payloadTitle = (payload, name) => String(payload.title || name.replace(/\.pillar$/i, '')).slice(0, 200);

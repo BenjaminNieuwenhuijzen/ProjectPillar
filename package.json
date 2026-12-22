@@ -1,15 +1,15 @@
 {
   "name": "pillar",
   "productName": "Pillar",
-  "version": "1.0.0",
-  "description": "Pillar: documenten, spreadsheets en presentaties",
+  "version": "2.0.0",
+  "description": "Pillar: kantoorsuite met documenten, spreadsheets, presentaties, mail en meer",
   "author": "Pillar",
   "private": true,
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/formula.test.js tests/calendar.test.js tests/table.test.js tests/geometry.test.js tests/desktop-lib.test.js",
-    "test:desktop": "node --test tests/desktop.e2e.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:desktop": "node --test --test-concurrency=1 \"tests/*.e2e.js\"",
     "dist": "electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
