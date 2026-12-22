@@ -43,9 +43,10 @@ jobs:
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Tests van de rekenmodules en de omzetters
         run: npm test
+      # Ook als een test faalt, lopen de volgende stappen door: zo laat één run alles zien wat er mis is.
       - name: Tests van de app zelf
+        if: ${{ !cancelled() }}
         run: npm run test:desktop
-      # Ook als een test faalt, wordt de installer gebouwd en beproefd: zo laat één run alles zien wat er mis is.
       - name: Installer en draagbare versie bouwen
         if: ${{ !cancelled() }}
         run: npm run dist
