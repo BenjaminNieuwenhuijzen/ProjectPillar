@@ -117,6 +117,10 @@
   !insertmacro pillarUnShortcut "Mail"
 
   !insertmacro pillarTypes pillarUnOpenWith
+  ; De eigen bestandstypen van Pillar: de installer ruimt het bestandssoort op, maar laat de extensie
+  ; ernaar verwijzen. Haal die verwijzing ook weg.
+  DeleteRegKey SHELL_CONTEXT "Software\Classes\.pillar"
+  DeleteRegKey SHELL_CONTEXT "Software\Classes\.pillarantwoord"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\Pillar.Write"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\Pillar.Sheets"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\Pillar.Slides"
