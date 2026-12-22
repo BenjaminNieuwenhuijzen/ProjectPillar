@@ -2798,6 +2798,19 @@
           '-',
           common.savePillar,
           common.saveAs,
+          /* Echte PowerPoint- en OpenDocument-bestanden komen van de omzetters (js/fmt-pptx.js en js/fmt-odp.js). */
+          ...[['pptx', 'PowerPoint (.pptx)'], ['odp', 'OpenDocument (.odp)']].map(([id, name]) => ({
+            label: P.exportVerb + ' als ' + name, icon: 'download',
+            action: () => {
+              if (editingId) stopEditing();
+              touch.flush();
+              doc.data = data;
+              P.withFormats().then((F) => F.exportDoc(doc, id)).then(
+                (out) => P.download(out.name, out.content),
+                (e) => P.toast('Exporteren mislukt: ' + ((e && e.message) || 'onbekende fout') + '.', 7000)
+              );
+            },
+          })),
           common.pdf,
           '-',
           { label: 'Afdrukken of opslaan als pdf', icon: 'print', kbd: 'Ctrl+P', action: () => window.print() },
