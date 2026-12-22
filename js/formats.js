@@ -14,6 +14,7 @@
      read(invoer, { name })  → data (bij app) of { html, tables, title } (bij app: null)
      write(data, { title })  → Uint8Array of tekst; data is doc.data (bij app) of de neutrale vorm
      sniff(bytes, ext)       → true als de inhoud bij dit formaat hoort (optioneel)
+     read mag info.title (titel uit het bestand) en info.notes (lijst zinnen over wat verviel) zetten
      handle({ name, bytes, path })  in plaats van read: het formaat opent het bestand zelf (optioneel) */
 (function () {
   'use strict';
@@ -92,8 +93,10 @@
     const info = { name, title };
     const res = await fmt.read(fmt.binary ? bytes : decodeText(bytes), info);
     if (!res) throw new Error('het bestand is leeg of beschadigd');
-    if (fmt.app) return { fmt, title: String(info.title || title).slice(0, 120), type: fmt.app, data: res };
-    return { fmt, title: res.title || title, neutral: P.neutral.complete(res, title), open: res.open || fmt.open || 'write' };
+    /* info.notes: zinnen over wat bij het inlezen is vervallen of aangepast; de gebruiker krijgt ze te zien. */
+    const notes = Array.isArray(info.notes) ? info.notes.filter((n) => typeof n === 'string' && n).slice(0, 4) : [];
+    if (fmt.app) return { fmt, notes, title: String(info.title || title).slice(0, 120), type: fmt.app, data: res };
+    return { fmt, notes, title: res.title || title, neutral: P.neutral.complete(res, title), open: res.open || fmt.open || 'write' };
   }
 
   /* Brengt wat read() gaf naar het datamodel van één app. */
@@ -125,6 +128,11 @@
       const target = type || result.type || result.open;
       if (!P.APPS[target] || P.APPS[target].single) throw new Error('dit bestand hoort niet bij een app met documenten');
       const data = dataFor(result, target);
+      /* Na het importeren wisselt de pagina; de melding verschijnt in het nieuwe document. */
+      if (result.notes.length) {
+        const text = result.notes.map((n) => n.charAt(0).toUpperCase() + n.slice(1).replace(/\.$/, '')).join('. ');
+        P.flash('Geïmporteerd uit “' + String(file.name).replace(/^.*[\\/]/, '') + '”. ' + text + '.');
+      }
       return P.store.create(target, result.title, data);
     } catch (e) {
       P.toast('Kan “' + String(file.name).replace(/^.*[\\/]/, '') + '” niet openen: ' + ((e && e.message) || 'onbekende fout') + '.', 8000);

@@ -1030,6 +1030,8 @@
       P.el('span', { class: 'spacer' }),
       actions
     );
+    /* Een melding die de vorige pagina heeft klaargezet, bijvoorbeeld na het importeren van een bestand. */
+    setTimeout(P.showFlash, 0);
     return { titleInput: title };
   };
 
