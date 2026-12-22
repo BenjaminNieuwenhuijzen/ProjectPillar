@@ -599,7 +599,8 @@ test('meerdere elementen: uitlijnen, verdelen, groeperen, draaien, doorzichtighe
       const e = await get('img');
       return e.crop && e;
     }, 'uitsnede opgeslagen');
-    assert.equal(img.w, 150);
+    /* Slepen gaat in schermpixels; bij een verkleinde dia kan dat één dia-pixel schelen. */
+    assert.ok(Math.abs(img.w - 150) <= 1, 'breedte na bijsnijden: ' + img.w);
     assert.ok(Math.abs(img.crop.r - 0.25) < 0.01 && img.crop.l === 0);
     await win.keyboard.press('Enter');
     assert.equal(await win.locator('.stage .el.image.cropping').count(), 0);
