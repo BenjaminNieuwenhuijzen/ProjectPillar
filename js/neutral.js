@@ -128,7 +128,7 @@
     if (out.length || (opts && opts.onlyTables)) return out;
     const lines = textOf(root).split('\n').filter((l) => l.trim());
     if (!lines.length) return [];
-    return [{ name: 'Tekst', header: false, rows: lines.map((l) => l.split('\t').map(cellValue)) }];
+    return [{ name: 'Tekst', header: false, fallback: true, rows: lines.map((l) => l.split('\t').map(cellValue)) }];
   }
 
   /* Splitst een document op koppen: [{ level, title, html }]. Tekst vóór de eerste kop krijgt level 0. */

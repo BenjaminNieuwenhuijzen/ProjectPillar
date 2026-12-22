@@ -51,6 +51,8 @@ for (const type of Object.keys(lib.APPS)) {
 /* .pillar-bestanden horen bij Pillar. */
 const pillarKey = reg('HKCU\\Software\\Classes\\.pillar', '');
 present(pillarKey, 'de koppeling van .pillar-bestanden');
+/* Een antwoord op een formulier is een eigen bestandstype van Pillar: dubbelklikken opent het. */
+present(reg('HKCU\\Software\\Classes\\.pillarantwoord', ''), 'de koppeling van .pillarantwoord-bestanden');
 
 /* Office- en tekstbestanden: Pillar staat bij "Openen met", maar neemt de standaard-app niet over. */
 const soorten = { Documenten: 'Write', Spreadsheets: 'Sheets', Presentaties: 'Slides' };

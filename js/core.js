@@ -645,6 +645,7 @@
       } catch (e) {
         P.toast('Kan “' + fileName(file.name) + '” niet openen: ' + ((e && e.message) || 'onbekende fout') + '.', 8000);
       }
+      if (doc && doc.handled) return;
       if (doc) location.href = P.urlFor(doc);
       else if (onFail) onFail();
     },
@@ -656,7 +657,7 @@
         return false;
       }
       if (f.foreign) {
-        P.files.convertAndOpen({ name: f.name, bytes: f.bytes }, into, onFail);
+        P.files.convertAndOpen({ name: f.name, bytes: f.bytes, path: f.path }, into, onFail);
         return true;
       }
       const payload = parsePayload(f.text);

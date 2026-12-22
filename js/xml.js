@@ -205,7 +205,7 @@
     }
     if (html) return doc;
     const top = doc.children()[0];
-    if (!top) throw new Error('Dit is geen geldig XML-bestand');
+    if (!top) throw new Error('dit is geen geldig XML-bestand');
     top.parent = null;
     return top;
   }

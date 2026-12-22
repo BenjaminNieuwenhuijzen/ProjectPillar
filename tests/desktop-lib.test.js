@@ -96,3 +96,11 @@ test('schijffouten krijgen een uitleg in gewone taal', () => {
   assert.equal(lib.explain(new Error('iets anders')), 'iets anders');
   assert.equal(lib.explain(null), 'onbekende fout');
 });
+
+test('alleen de sprekersweergave van Slides mag een eigen venster openen', () => {
+  assert.equal(lib.isPresenterUrl('pillar://app/slides.html?presenter=abc123xyz'), true);
+  assert.equal(lib.isPresenterUrl('pillar://app/slides.html?presenter=../x'), false);
+  assert.equal(lib.isPresenterUrl('pillar://app/slides.html'), false);
+  assert.equal(lib.isPresenterUrl('pillar://app/write.html?presenter=abc123xyz'), false);
+  assert.equal(lib.isPresenterUrl('https://voorbeeld.nl/slides.html?presenter=abc123xyz'), false);
+});

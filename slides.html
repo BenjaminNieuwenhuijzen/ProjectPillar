@@ -15,11 +15,13 @@
     <button class="tb-btn" type="button" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
     <button class="tb-btn" type="button" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
     <span class="tb-sep"></span>
-    <button class="tb-btn txt" type="button" id="btn-new-slide" title="Nieuwe dia (Ctrl+M)"><i data-icon="plus"></i>Dia</button>
+    <button class="tb-btn txt" type="button" id="btn-new-slide" title="Nieuwe dia (Ctrl+M)" aria-label="Nieuwe dia (Ctrl+M)"><i data-icon="plus"></i><span class="lbl keep">Dia</span></button>
     <span class="tb-sep"></span>
-    <button class="tb-btn txt" type="button" id="btn-text" title="Tekstvak invoegen"><i data-icon="text"></i>Tekst</button>
-    <button class="tb-btn txt" type="button" id="btn-shape" title="Vorm invoegen"><i data-icon="shapes"></i>Vorm</button>
-    <button class="tb-btn txt" type="button" id="btn-image" title="Afbeelding invoegen"><i data-icon="image"></i>Afbeelding</button>
+    <button class="tb-btn txt" type="button" id="btn-text" title="Tekstvak invoegen" aria-label="Tekstvak invoegen"><i data-icon="text"></i><span class="lbl">Tekst</span></button>
+    <button class="tb-btn txt" type="button" id="btn-shape" title="Vorm of lijn invoegen" aria-label="Vorm of lijn invoegen"><i data-icon="shapes"></i><span class="lbl">Vorm</span></button>
+    <button class="tb-btn txt" type="button" id="btn-image" title="Afbeelding invoegen" aria-label="Afbeelding invoegen"><i data-icon="image"></i><span class="lbl">Afbeelding</span></button>
+    <button class="tb-btn txt" type="button" id="btn-table" title="Tabel invoegen" aria-label="Tabel invoegen"><i data-icon="table"></i><span class="lbl">Tabel</span></button>
+    <button class="tb-btn txt" type="button" id="btn-chart" title="Grafiek invoegen" aria-label="Grafiek invoegen"><i data-icon="chart"></i><span class="lbl">Grafiek</span></button>
     <span class="tb-sep"></span>
     <span class="tb-group" id="grp-text">
       <select class="tb-select" id="sel-font" title="Lettertype" aria-label="Lettertype">
@@ -43,18 +45,23 @@
     </span>
     <span class="tb-sep"></span>
     <button class="tb-btn tb-color" type="button" id="btn-fill" title="Opvulkleur" aria-label="Opvulkleur"><span class="glyph" style="font-size:12px">◼</span><span class="bar"></span></button>
-    <button class="tb-btn tb-color" type="button" id="btn-stroke" title="Randkleur" aria-label="Randkleur"><span class="glyph" style="font-size:12px">◻</span><span class="bar"></span></button>
+    <button class="tb-btn tb-color" type="button" id="btn-stroke" title="Lijn- of randkleur" aria-label="Lijn- of randkleur"><span class="glyph" style="font-size:12px">◻</span><span class="bar"></span></button>
     <span class="tb-sep"></span>
-    <button class="tb-btn" type="button" id="btn-front" title="Naar voorgrond" aria-label="Naar voorgrond"><i data-icon="front"></i></button>
-    <button class="tb-btn" type="button" id="btn-back" title="Naar achtergrond" aria-label="Naar achtergrond"><i data-icon="back"></i></button>
+    <button class="tb-btn txt" type="button" id="btn-arrange" title="Uitlijnen, verdelen, groeperen en volgorde" aria-label="Uitlijnen, verdelen, groeperen en volgorde"><i data-icon="layers"></i><span class="lbl">Schikken</span></button>
     <button class="tb-btn" type="button" id="btn-dup" title="Dupliceren (Ctrl+D)" aria-label="Dupliceren"><i data-icon="copy"></i></button>
     <button class="tb-btn" type="button" id="btn-del" title="Verwijderen (Del)" aria-label="Verwijderen"><i data-icon="trash"></i></button>
     <span class="tb-sep"></span>
-    <button class="tb-btn txt" type="button" id="btn-theme" title="Thema kiezen"><i data-icon="palette"></i>Thema</button>
+    <button class="tb-btn txt" type="button" id="btn-theme" title="Thema kiezen" aria-label="Thema kiezen"><i data-icon="palette"></i><span class="lbl">Thema</span></button>
     <button class="tb-btn tb-color" type="button" id="btn-bg" title="Achtergrond van deze dia" aria-label="Achtergrond van deze dia"><span class="glyph" style="font-size:12px">▭</span><span class="bar"></span></button>
+    <span class="tb-grow"></span>
+    <button class="tb-btn txt" type="button" id="btn-panel-format" data-panel="format" title="Opmaak van het geselecteerde element" aria-label="Opmaak van het geselecteerde element" aria-pressed="false"><i data-icon="sliders"></i><span class="lbl late">Opmaak</span></button>
+    <button class="tb-btn txt" type="button" id="btn-panel-slide" data-panel="slide" title="Overgang, dianummers en indeling van deze dia" aria-label="Overgang, dianummers en indeling van deze dia" aria-pressed="false"><i data-icon="transition"></i><span class="lbl late">Overgang</span></button>
+    <button class="tb-btn txt" type="button" id="btn-panel-anim" data-panel="anim" title="Animaties op deze dia" aria-label="Animaties op deze dia" aria-pressed="false"><i data-icon="sparkle"></i><span class="lbl late">Animatie</span></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-sorter" title="Diasorteerder: alle dia's in een raster" aria-label="Diasorteerder" aria-pressed="false"><i data-icon="grid"></i></button>
   </div>
 
-  <div class="slides-main">
+  <div class="slides-main" id="main">
     <aside class="thumbs" id="thumbs" aria-label="Dia's"></aside>
     <section class="stage-col">
       <div class="stage-wrap" id="stage-wrap" tabindex="0" aria-label="Dia bewerken">
@@ -62,12 +69,17 @@
       </div>
       <textarea id="notes" class="notes" placeholder="Sprekersnotities bij deze dia" aria-label="Sprekersnotities"></textarea>
     </section>
+    <aside class="side" id="side" aria-label="Eigenschappen" hidden></aside>
   </div>
+  <section class="sorter" id="sorter" aria-label="Diasorteerder" tabindex="0" hidden></section>
 
   <div id="present" class="present" hidden></div>
   <div id="print-area"></div>
 
   <script src="js/core.js"></script>
+  <script src="js/neutral.js"></script>
+  <script src="js/deck.js"></script>
   <script src="js/slides.js"></script>
+  <script src="js/neutral-slides.js"></script>
 </body>
 </html>

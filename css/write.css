@@ -1,21 +1,28 @@
 /* Pillar Write */
-.workspace { flex: 1; overflow: auto; background: var(--stone-2); position: relative; padding: 28px 16px 64px; }
-.zoomer { width: fit-content; margin: 0 auto; max-width: 100%; }
+.stage { flex: 1; min-height: 0; display: flex; }
+.workspace { flex: 1; min-width: 0; overflow: auto; background: var(--stone-2); position: relative; padding: 28px 16px 64px; }
+/* De zoomer krijgt van write.js de afmetingen van het (ingezoomde) papier; het papier zelf wordt geschaald. */
+.zoomer { margin: 0 auto; }
+.paper { position: relative; width: fit-content; transform-origin: 0 0; }
 
 .page {
-  width: 794px; max-width: 100%; min-height: 1123px;
+  width: 794px; min-height: 1123px;
   padding: 96px;
   background: #fff; color: #111;
-  box-shadow: 0 1px 3px rgba(29, 28, 34, 0.12), 0 12px 32px rgba(29, 28, 34, 0.08);
+  box-shadow: 0 1px 4px rgba(29, 28, 34, 0.18), 0 0 0 1px rgba(29, 28, 34, 0.04);
   outline: none;
   font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;
   overflow-wrap: break-word;
+  /* Letters op het scherm even breed als op papier, zodat regels op dezelfde plek afbreken. */
+  text-rendering: geometricPrecision;
 }
 .page p { margin: 0 0 8pt; }
-.page h1 { font-size: 26pt; line-height: 1.2; margin: 0 0 10pt; font-weight: 700; }
-.page h2 { font-size: 18pt; line-height: 1.25; margin: 16pt 0 6pt; font-weight: 700; }
-.page h3 { font-size: 14pt; line-height: 1.3; margin: 14pt 0 4pt; font-weight: 700; }
-.page h4 { font-size: 12pt; line-height: 1.3; margin: 12pt 0 4pt; font-weight: 700; color: #444; }
+.page p.title { font-size: 26pt; line-height: 1.2; margin: 0 0 10pt; font-weight: 700; }
+.page p.subtitle { font-size: 14pt; line-height: 1.3; margin: 0 0 12pt; color: #666; }
+.page h1 { font-size: 18pt; line-height: 1.25; margin: 16pt 0 6pt; font-weight: 700; }
+.page h2 { font-size: 14pt; line-height: 1.3; margin: 14pt 0 4pt; font-weight: 700; }
+.page h3 { font-size: 12pt; line-height: 1.3; margin: 12pt 0 4pt; font-weight: 700; color: #444; }
+.page h4, .page h5, .page h6 { font-size: 11pt; line-height: 1.3; margin: 10pt 0 4pt; font-weight: 700; font-style: italic; color: #444; }
 .page blockquote { margin: 8pt 0 8pt 0; padding: 2pt 0 2pt 14pt; border-left: 3px solid #c9c5ba; color: #444; font-style: italic; }
 .page pre { margin: 0 0 8pt; padding: 10pt 12pt; background: #f4f2ed; border-radius: 4px; font: 10pt/1.45 "Courier New", Courier, monospace; white-space: pre-wrap; }
 .page ul, .page ol { margin: 0 0 8pt; padding-left: 26pt; }
@@ -29,7 +36,61 @@
 .page th { background: #f4f2ed; text-align: left; }
 .page > :first-child { margin-top: 0; }
 
+/* Pagina-einde: neemt zelf geen ruimte in, zodat scherm en afdruk gelijk blijven. */
+.page hr.pb { border: 0; border-top: 1px solid transparent; height: 0; margin: 0; position: relative; overflow: visible; }
+.page hr.pb::after {
+  content: "Pagina-einde"; position: absolute; left: 0; right: 0; top: 2px; height: 14px;
+  border-top: 1px dashed #b9b5aa; text-align: center;
+  font: 10px/14px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* Inhoudsopgave */
+.page .toc { margin: 0 0 14pt; cursor: default; border-radius: 2px; }
+.page .toc.active { background: #f3f1fd; box-shadow: 0 0 0 6px #f3f1fd; border-radius: 2px; }
+.page .toc p { display: flex; align-items: baseline; margin: 0 0 3pt; }
+.page .toc p.toc-title { display: block; font-size: 14pt; font-weight: 700; margin: 0 0 6pt; }
+.page .toc p.toc-empty { display: block; color: #777; font-style: italic; }
+.page .toc p.toc-l2 { padding-left: 16pt; }
+.page .toc p.toc-l3 { padding-left: 32pt; }
+.page .toc a { flex: 1; min-width: 0; display: flex; align-items: baseline; color: inherit; text-decoration: none; cursor: pointer; }
+.page .toc a::after { content: ""; flex: 1; min-width: 14px; margin: 0 6px; border-bottom: 1px dotted #8a8794; transform: translateY(-3px); }
+.page .toc .toc-page { flex: none; font-variant-numeric: tabular-nums; }
+
+/* Voetnoten */
+.page sup.fn-ref { color: #2b5fc7; font-size: 0.72em; line-height: 0; padding: 0 1px; cursor: pointer; user-select: all; }
+.page ol.footnotes { margin: 18pt 0 0; padding: 6pt 0 0 20pt; border-top: 1px solid #b9b5aa; font-size: 9pt; line-height: 1.4; color: #333; }
+.page ol.footnotes li { margin-bottom: 3pt; }
+
+/* Opmerkingen */
+.page span.cmt { background: #fdf0bf; box-shadow: 0 2px 0 #e8a80c; cursor: pointer; }
+.page span.cmt.active { background: #fbdc6e; }
+.page span.cmt.resolved { background: transparent; box-shadow: none; cursor: inherit; }
+
+/* Bladen: marges met kop- en voettekst en de ruimte tussen twee bladen, over de tekst heen getekend. */
+.pagemarks { position: absolute; inset: 0; pointer-events: none; }
+.pm-top, .pm-bottom {
+  position: absolute; left: 0; right: 0; background: #fff; overflow: hidden;
+  display: flex; align-items: center; gap: 12px;
+  font: 9pt/1.3 Arial, Helvetica, sans-serif; color: #555;
+}
+.pm-top span, .pm-bottom span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-top .c, .pm-bottom .c { text-align: center; }
+.pm-top .r, .pm-bottom .r { text-align: right; }
+.pm-gap {
+  position: absolute; left: -6px; right: -6px; background: var(--stone-2);
+  box-shadow: inset 0 7px 6px -6px rgba(29, 28, 34, 0.22), inset 0 -2px 2px -2px rgba(29, 28, 34, 0.18);
+}
+.pm-rule { position: absolute; height: 0; border-top: 1px solid #9a968c; }
+.pm-fill { position: absolute; background: #fff; }
+body.flow .pagemarks { display: none; }
+
+body.painting .page { cursor: copy; }
+.fn-glyph { font-family: var(--font-ui) !important; font-size: 14px !important; width: auto !important; }
+.fn-glyph sup { font-size: 9px; color: var(--app); }
+
 .toolbar.subbar { background: var(--app-soft); padding-top: 3px; padding-bottom: 3px; }
+.toolbar.subbar svg.ico { width: 15px; height: 15px; }
 
 .findbar {
   position: sticky; top: 0; z-index: 5; float: right; margin: -16px 0 0;
@@ -45,17 +106,70 @@
 .imgbar button { border: 0; background: transparent; color: #fff; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
 .imgbar button:hover { background: rgba(255, 255, 255, 0.18); }
 
+/* Paneel met opmerkingen */
+.cmt-panel { width: 300px; flex: none; display: flex; flex-direction: column; background: var(--stone-0); border-left: 1px solid var(--line); }
+.cmt-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); }
+.cmt-list { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.cmt-empty { color: var(--ink-3); font-size: 13px; padding: 8px 4px; }
+.cmt-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.cmt-card.active { border-color: #e8a80c; box-shadow: 0 0 0 2px #fdf0bf; }
+.cmt-card.resolved { opacity: 0.62; }
+.cmt-meta { display: flex; gap: 6px; align-items: baseline; font-size: 12px; color: var(--ink-3); }
+.cmt-meta strong { color: var(--ink); font-size: 13px; }
+.cmt-quote { margin: 4px 0 6px; padding-left: 8px; border-left: 2px solid #e8a80c; color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmt-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt-reply { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cmt-actions { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; }
+.cmt-actions button { border: 0; background: transparent; padding: 3px 7px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--app); }
+.cmt-actions button:hover { background: var(--app-soft); }
+.cmt-actions button.danger { color: #b3261e; }
+.cmt-card textarea { width: 100%; min-height: 54px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--stone-3); border-radius: 6px; resize: vertical; display: block; }
+.cmt-foot { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+.cmt-foot input { width: 100%; height: 30px; margin-top: 4px; padding: 0 8px; border: 1px solid var(--stone-3); border-radius: 6px; }
+
+/* Dialogen van Write */
+.dlg-body .hf-group { margin-top: 6px; }
+.dlg-body .hf-group h3 { margin: 12px 0 0; font-size: 13px; }
+.dlg-body .hf-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.dlg-body .hf-tokens button { height: 26px; padding: 0 9px; border: 1px solid var(--stone-3); border-radius: 999px; background: #fff; font-size: 12px; }
+.dlg-body .hf-tokens button:hover { background: var(--stone-1); }
+.dlg-body .hint { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
+
 @media (max-width: 860px) {
   .workspace { padding: 12px 0 48px; }
-  .page { padding: 40px 24px; min-height: 70vh; }
+  .cmt-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 8; box-shadow: var(--shadow); }
+  .stage { position: relative; }
+  /* Doorlopende weergave op een smal scherm: het blad vult de breedte. */
+  body.flow .zoomer { width: 100% !important; height: auto !important; }
+  body.flow .paper { width: 100%; transform: none !important; }
+  body.flow #editor { width: 100%; min-height: 70vh; padding: 40px 24px; }
+}
+
+/* Op een telefoon passen vijf menu's niet naast de titel: ze krijgen een eigen rij. */
+@media (max-width: 560px) {
+  .appbar { height: auto; flex-wrap: wrap; padding-top: 8px; padding-bottom: 4px; row-gap: 2px; }
+  .appbar .ab-menus { order: 9; width: 100%; margin-left: 0; justify-content: space-between; }
+  .appbar .ab-menu-btn { padding: 6px 8px; }
+  body.flow #st-page { display: none; }
 }
 
 @media print {
   @page { size: A4; margin: 2.54cm; }
   body.app { display: block; height: auto; overflow: visible; background: #fff; }
-  .appbar, .toolbar, .statusbar, .findbar, .imgbar, .toast { display: none !important; }
+  .appbar, .toolbar, .statusbar, .findbar, .imgbar, .toast, .pagemarks, .cmt-panel { display: none !important; }
+  .stage { display: block; }
   .workspace { overflow: visible; padding: 0; background: #fff; }
-  .zoomer { zoom: 1 !important; width: auto; }
-  .page { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+  .zoomer { width: auto !important; height: auto !important; }
+  .paper { width: auto; transform: none !important; }
+  .page { width: auto !important; min-height: 0 !important; padding: 0 !important; box-shadow: none; }
   .page img.sel { outline: 0; }
+  /* Dezelfde regels als de paginaweergave op het scherm (js/pages.js). */
+  .page p, .page li, .page pre, .page blockquote, .page div { orphans: 2; widows: 2; }
+  .page h1, .page h2, .page h3, .page h4, .page h5, .page h6 { break-after: avoid; break-inside: avoid; }
+  .page .keep-next { break-after: avoid; }
+  .page tr, .page img, .page .toc p { break-inside: avoid; }
+  .page hr.pb { break-after: page; }
+  .page hr.pb::after { display: none; }
+  .page .toc.active { outline: 0; }
+  .page span.cmt { background: transparent; box-shadow: none; }
 }

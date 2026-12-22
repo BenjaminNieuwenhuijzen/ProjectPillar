@@ -15,7 +15,8 @@
   "devDependencies": {
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
-    "playwright-core": "^1.66.0"
+    "playwright-core": "^1.66.0",
+    "smtp-server": "^3.23.0"
   },
   "build": {
     "appId": "app.pillar.desktop",
@@ -38,7 +39,14 @@
       {
         "ext": "pillar",
         "name": "Pillar-bestand",
-        "description": "Pillar-bestand"
+        "description": "Pillar-bestand",
+        "icon": "build/icons/file.ico"
+      },
+      {
+        "ext": "pillarantwoord",
+        "name": "Pillar-antwoord",
+        "description": "Antwoord op een Pillar-formulier",
+        "icon": "build/icons/forms.ico"
       }
     ],
     "win": {
@@ -48,10 +56,27 @@
       ]
     },
     "nsis": {
-      "artifactName": "Pillar-Setup-${version}.${ext}"
+      "artifactName": "Pillar-Setup-${version}.${ext}",
+      "include": "build/installer.nsh",
+      "shortcutName": "Pillar",
+      "uninstallDisplayName": "Pillar"
     },
     "portable": {
       "artifactName": "Pillar-${version}-draagbaar.${ext}"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "build/icons",
+        "to": "icons",
+        "filter": [
+          "*.ico"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "imapflow": "^2.15.1",
+    "nodemailer": "^11.1.0",
+    "postal-mime": "^4.3.0"
   }
 }

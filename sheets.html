@@ -21,6 +21,8 @@
       <option value="currency">Valuta (€)</option>
       <option value="percent">Procent</option>
       <option value="date">Datum</option>
+      <option value="time">Tijd</option>
+      <option value="datetime">Datum en tijd</option>
       <option value="text">Tekst</option>
     </select>
     <button class="tb-btn txt" type="button" id="btn-dec-less" title="Minder decimalen" aria-label="Minder decimalen">,0</button>
@@ -36,9 +38,16 @@
     <button class="tb-btn" type="button" data-align="left" title="Links uitlijnen" aria-label="Links uitlijnen"><i data-icon="alignLeft"></i></button>
     <button class="tb-btn" type="button" data-align="center" title="Centreren" aria-label="Centreren"><i data-icon="alignCenter"></i></button>
     <button class="tb-btn" type="button" data-align="right" title="Rechts uitlijnen" aria-label="Rechts uitlijnen"><i data-icon="alignRight"></i></button>
+    <button class="tb-btn" type="button" id="btn-valign" title="Verticaal uitlijnen" aria-label="Verticaal uitlijnen" aria-haspopup="menu"><i data-icon="vMiddle"></i></button>
+    <button class="tb-btn" type="button" id="btn-wrap" title="Tekstterugloop" aria-label="Tekstterugloop"><i data-icon="wrapText"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-borders" title="Celranden" aria-label="Celranden" aria-haspopup="menu"><i data-icon="borders"></i></button>
+    <button class="tb-btn" type="button" id="btn-merge" title="Samenvoegen en centreren" aria-label="Samenvoegen en centreren"><i data-icon="mergeCells"></i></button>
     <span class="tb-sep"></span>
     <button class="tb-btn txt" type="button" id="btn-sum" title="Som van de cellen erboven of links invoegen">Σ Som</button>
     <button class="tb-btn" type="button" id="btn-sort-asc" title="Sorteren van A naar Z" aria-label="Sorteren van A naar Z"><i data-icon="sort"></i></button>
+    <button class="tb-btn" type="button" id="btn-filter" title="Filter aan of uit" aria-label="Filter aan of uit"><i data-icon="filter"></i></button>
+    <button class="tb-btn txt" type="button" id="btn-chart" title="Grafiek invoegen van de geselecteerde cellen"><i data-icon="chart"></i>Grafiek</button>
     <button class="tb-btn txt" type="button" id="btn-functions" title="Overzicht van functies"><i data-icon="fx"></i>Functies</button>
   </div>
 
@@ -48,12 +57,27 @@
     <input id="fbar-input" type="text" aria-label="Formulebalk" spellcheck="false" autocomplete="off">
   </div>
 
+  <div class="findbar" id="findbar" role="search" aria-label="Zoeken en vervangen" hidden>
+    <input id="find-text" type="text" placeholder="Zoeken" aria-label="Zoeken naar" spellcheck="false" autocomplete="off">
+    <input id="find-repl" type="text" placeholder="Vervangen door" aria-label="Vervangen door" spellcheck="false" autocomplete="off">
+    <label class="find-opt"><input type="checkbox" id="find-case">Hoofdlettergevoelig</label>
+    <label class="find-opt"><input type="checkbox" id="find-whole">Hele cel</label>
+    <span class="find-count" id="find-count" aria-live="polite"></span>
+    <button class="tb-btn" type="button" id="find-prev" title="Vorige (Shift+Enter)" aria-label="Vorige"><i data-icon="arrowUp"></i></button>
+    <button class="tb-btn" type="button" id="find-next" title="Volgende (Enter)" aria-label="Volgende"><i data-icon="arrowDown"></i></button>
+    <button class="tb-btn txt" type="button" id="find-one">Vervangen</button>
+    <button class="tb-btn txt" type="button" id="find-all">Alles vervangen</button>
+    <button class="tb-btn" type="button" id="find-close" title="Sluiten (Esc)" aria-label="Zoekbalk sluiten"><i data-icon="x"></i></button>
+  </div>
+
   <div class="grid-wrap" id="wrap" tabindex="0">
     <table id="grid" role="grid" aria-label="Werkblad"></table>
     <div class="sel-range" id="sel-range"><div class="fill-handle" id="fill-handle" title="Sleep om door te voeren"></div></div>
     <div class="sel-active" id="sel-active"></div>
     <div class="fill-preview" id="fill-preview" hidden></div>
     <input class="cell-editor" id="cell-editor" type="text" hidden spellcheck="false" autocomplete="off" aria-label="Cel bewerken">
+    <button class="dv-btn" id="dv-btn" type="button" hidden tabindex="-1" title="Kies uit de lijst (Alt+↓)" aria-label="Kies uit de lijst"><i data-icon="chevronDown"></i></button>
+    <div class="charts" id="charts"></div>
     <button class="grow" id="btn-grow" type="button">+ 100 rijen toevoegen</button>
   </div>
 
@@ -68,6 +92,10 @@
 
   <script src="js/core.js"></script>
   <script src="js/formula.js"></script>
+  <script src="js/sheetops.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/neutral.js"></script>
+  <script src="js/neutral-sheets.js"></script>
   <script src="js/sheets.js"></script>
 </body>
 </html>

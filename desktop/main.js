@@ -120,7 +120,9 @@ function readForeignFile(file) {
   const name = path.basename(file);
   try {
     if (fs.statSync(file).size > MAX_FOREIGN) return { ok: false, path: file, name, reason: 'error', message: 'het bestand is te groot om te openen' };
-    return { ok: true, foreign: true, path: file, name, bytes: new Uint8Array(fs.readFileSync(file)) };
+    const bytes = new Uint8Array(fs.readFileSync(file));
+    offered.add(lib.pathKey(file));
+    return { ok: true, foreign: true, path: file, name, bytes };
   } catch (e) {
     return { ok: false, path: file, name, reason: e.code === 'ENOENT' ? 'missing' : 'error', message: lib.explain(e) };
   }
@@ -232,8 +234,32 @@ function createWindow(file, appType) {
 
   /* Alleen de eigen pagina's van Pillar mogen in het venster; andere adressen gaan naar de browser. */
   wc.setWindowOpenHandler(({ url }) => {
+    /* De sprekersweergave van Slides is een eigen venster naast de presentatie. */
+    if (lib.isPresenterUrl(url)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 1100, height: 680, minWidth: 640, minHeight: 400, title: 'Sprekersweergave – Pillar Slides', autoHideMenuBar: true,
+          webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+        },
+      };
+    }
     openExternal(url);
     return { action: 'deny' };
+  });
+  wc.on('did-create-window', (child) => {
+    child.setMenuBarVisibility(false);
+    child.webContents.setWindowOpenHandler(({ url }) => {
+      openExternal(url);
+      return { action: 'deny' };
+    });
+    child.webContents.on('will-navigate', (e, url) => {
+      if (lib.isPresenterUrl(url)) return;
+      e.preventDefault();
+      openExternal(url);
+    });
+    child.webContents.on('before-input-event', (e, input) => shortcut(child, e, input));
+    child.webContents.on('did-finish-load', () => brand(child));
   });
   wc.on('will-navigate', (e, url) => {
     if (lib.isAppUrl(url)) return;
@@ -496,6 +522,8 @@ const mailContext = {
       if (!w.webContents.isDestroyed()) w.webContents.send('mail:event', payload);
     }
   },
+  /* Heeft de gebruiker dit bestand deze sessie zelf aangewezen (Openen-venster, Verkenner)? */
+  isOffered: (file) => typeof file === 'string' && offered.has(lib.pathKey(file)),
   lastDir: () => lastDir || app.getPath('documents'),
   setLastDir(dir) {
     lastDir = dir;

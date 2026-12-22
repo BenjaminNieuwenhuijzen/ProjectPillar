@@ -30,6 +30,7 @@ const FILTERS = {
   xml: 'XML-bestand',
   json: 'JSON-bestand',
   eml: 'E-mailbericht',
+  pillarantwoord: 'Antwoord op een Pillar-formulier',
 };
 
 /* De apps van Pillar; elke app heeft een eigen pagina, snelkoppeling en pictogram. */
@@ -97,6 +98,12 @@ function appUrl(url) {
   }
 }
 const isAppUrl = (url) => !!appUrl(url);
+
+/* De sprekersweergave van Slides: pillar://app/slides.html?presenter=<document-id>. */
+function isPresenterUrl(url) {
+  const u = appUrl(url);
+  return !!u && u.pathname === '/slides.html' && validId(u.searchParams.get('presenter'));
+}
 
 /* Zet een pillar://-adres om naar een bestand binnen de app, of null als het daar niet hoort. */
 function resolveAsset(root, url) {
@@ -168,5 +175,5 @@ function explain(err) {
 
 module.exports = {
   APPS, OPENABLE, validId, kvFile, pathKey, samePath, extOf, withExt, cleanName, filterFor, appUrl, isAppUrl, resolveAsset,
-  fileArgs, appArg, appOfPage, openFilters, explain,
+  fileArgs, appArg, appOfPage, openFilters, isPresenterUrl, explain,
 };

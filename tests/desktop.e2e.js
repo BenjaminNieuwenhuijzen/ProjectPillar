@@ -65,7 +65,7 @@ test('een document opslaan als bestand en daarna automatisch bijwerken', async (
   const file = path.join(dir, 'Mijn brief.pillar');
   const { app, win } = await launch(tmp('data'));
   try {
-    assert.equal(await win.textContent('.badge'), 'Desktop-app · V1');
+    assert.equal(await win.textContent('.badge'), 'Windows-app · V2');
     await newWriteDoc(win, 'Eerste versie');
     await until(async () => (await status(win)) === 'Nog niet als bestand opgeslagen', 'status van een document zonder bestand');
 

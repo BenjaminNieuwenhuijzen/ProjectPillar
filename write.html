@@ -17,12 +17,14 @@
     <span class="tb-sep"></span>
     <select class="tb-select" id="sel-block" title="Alineastijl" aria-label="Alineastijl">
       <option value="p">Normale tekst</option>
-      <option value="h1">Titel</option>
-      <option value="h2">Kop 1</option>
-      <option value="h3">Kop 2</option>
-      <option value="h4">Kop 3</option>
+      <option value="title">Titel</option>
+      <option value="subtitle">Ondertitel</option>
+      <option value="h1">Kop 1</option>
+      <option value="h2">Kop 2</option>
+      <option value="h3">Kop 3</option>
+      <option value="h4">Kop 4</option>
       <option value="blockquote">Citaat</option>
-      <option value="pre">Code</option>
+      <option value="pre">Codeblok</option>
     </select>
     <select class="tb-select" id="sel-font" title="Lettertype" aria-label="Lettertype">
       <option value="Arial, Helvetica, sans-serif">Arial</option>
@@ -65,6 +67,11 @@
     <button class="tb-btn" type="button" id="btn-table" title="Tabel invoegen" aria-label="Tabel invoegen"><i data-icon="table"></i></button>
     <button class="tb-btn" type="button" data-cmd="insertHorizontalRule" title="Horizontale lijn" aria-label="Horizontale lijn"><i data-icon="hr"></i></button>
     <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-pagebreak" title="Pagina-einde invoegen (Ctrl+Enter)" aria-label="Pagina-einde invoegen"><i data-icon="pagebreak"></i></button>
+    <button class="tb-btn" type="button" id="btn-footnote" title="Voetnoot invoegen (Ctrl+Alt+F)" aria-label="Voetnoot invoegen"><span class="glyph fn-glyph">a<sup>1</sup></span></button>
+    <button class="tb-btn" type="button" id="btn-comment" title="Opmerking toevoegen (Ctrl+Alt+M)" aria-label="Opmerking toevoegen"><i data-icon="comment"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-painter" title="Opmaak kopiëren en plakken" aria-label="Opmaak kopiëren en plakken" aria-pressed="false"><i data-icon="painter"></i></button>
     <button class="tb-btn" type="button" data-cmd="removeFormat" title="Opmaak wissen" aria-label="Opmaak wissen"><i data-icon="clear"></i></button>
   </div>
 
@@ -80,6 +87,13 @@
     <button class="tb-btn txt" type="button" data-table="delTable">Tabel verwijderen</button>
   </div>
 
+  <div class="toolbar subbar" id="tocbar" hidden role="toolbar" aria-label="Inhoudsopgave">
+    <span class="tb-label">Inhoudsopgave</span>
+    <button class="tb-btn txt" type="button" id="toc-update"><i data-icon="refresh"></i>Bijwerken</button>
+    <button class="tb-btn txt" type="button" id="toc-remove">Verwijderen</button>
+  </div>
+
+  <div class="stage">
   <main class="workspace" id="workspace">
     <div class="findbar" id="findbar" hidden>
       <input type="text" id="find-text" placeholder="Zoeken" aria-label="Zoeken">
@@ -97,11 +111,26 @@
       <button type="button" data-del="1" title="Afbeelding verwijderen">Verwijderen</button>
     </div>
     <div class="zoomer" id="zoomer">
-      <div class="page" id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Documentinhoud"></div>
+      <div class="paper" id="paper">
+        <div class="page" id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Documentinhoud"></div>
+        <div class="pagemarks" id="pagemarks" aria-hidden="true"></div>
+      </div>
     </div>
   </main>
+  <aside class="cmt-panel" id="cmt-panel" hidden aria-label="Opmerkingen">
+    <div class="cmt-head">
+      <strong>Opmerkingen</strong>
+      <button class="tb-btn" type="button" id="cmt-close" title="Paneel sluiten" aria-label="Opmerkingen sluiten"><i data-icon="x"></i></button>
+    </div>
+    <div class="cmt-list" id="cmt-list"></div>
+    <div class="cmt-foot">
+      <label>Je naam <input type="text" id="cmt-author" maxlength="40" placeholder="Naam bij je opmerkingen"></label>
+    </div>
+  </aside>
+  </div>
 
   <footer class="statusbar">
+    <span id="st-page"></span>
     <span id="st-words"></span>
     <span id="st-chars"></span>
     <span class="spacer"></span>
@@ -117,6 +146,9 @@
   </footer>
 
   <script src="js/core.js"></script>
+  <script src="js/neutral.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/neutral-write.js"></script>
   <script src="js/write.js"></script>
 </body>
 </html>

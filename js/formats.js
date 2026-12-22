@@ -13,7 +13,8 @@
      mime    voor de download in de browser
      read(invoer, { name })  → data (bij app) of { html, tables, title } (bij app: null)
      write(data, { title })  → Uint8Array of tekst; data is doc.data (bij app) of de neutrale vorm
-     sniff(bytes, ext)       → true als de inhoud bij dit formaat hoort (optioneel) */
+     sniff(bytes, ext)       → true als de inhoud bij dit formaat hoort (optioneel)
+     handle({ name, bytes, path })  in plaats van read: het formaat opent het bestand zelf (optioneel) */
 (function () {
   'use strict';
   const P = window.Pillar;
@@ -27,12 +28,15 @@
     'js/zip.js', 'js/xml.js',
     /* Rekenmodules waar de omzetters op steunen. */
     'js/formula.js', 'js/calendar.js', 'js/table.js', 'js/geometry.js', 'js/schedule.js', 'js/survey.js',
+    'js/chart.js', 'js/sheetops.js', 'js/pages.js', 'js/deck.js',
     /* Per app: van en naar de neutrale vorm. */
     'js/neutral-write.js', 'js/neutral-sheets.js', 'js/neutral-slides.js', 'js/neutral-notes.js', 'js/neutral-agenda.js',
     'js/neutral-base.js', 'js/neutral-draw.js', 'js/neutral-project.js', 'js/neutral-forms.js',
     /* Bestandsformaten. */
-    'js/fmt-docx.js', 'js/fmt-xlsx.js', 'js/fmt-pptx.js', 'js/fmt-odf.js',
-    'js/fmt-text.js', 'js/fmt-image.js', 'js/ole.js', 'js/fmt-legacy.js', 'js/fmt-agenda.js', 'js/fmt-project.js',
+    'js/fmt-docx.js', 'js/fmt-odt.js', 'js/fmt-xlsx.js', 'js/fmt-ods.js', 'js/fmt-pptx.js', 'js/fmt-odp.js',
+    'js/fmt-text.js', 'js/fmt-md.js', 'js/fmt-image.js', 'js/fmt-rtf.js', 'js/fmt-agenda.js', 'js/fmt-project.js', 'js/fmt-forms.js', 'js/fmt-mail.js',
+    /* Als laatste: het vangnet voor oude Office-bestanden, dat elk overig OLE-bestand opeist. */
+    'js/ole.js', 'js/fmt-legacy.js',
   ];
 
   function register(fmt) {
@@ -84,9 +88,11 @@
     const fmt = detect(name, bytes);
     if (!fmt || !fmt.read) throw new Error(ext ? 'bestanden van het type .' + ext + ' kan Pillar niet lezen' : 'dit bestandstype kan Pillar niet lezen');
     const title = baseName(name);
-    const res = await fmt.read(fmt.binary ? bytes : decodeText(bytes), { name, title });
+    /* Een omzetter mag info.title aanpassen als het bestand zelf een betere titel bevat. */
+    const info = { name, title };
+    const res = await fmt.read(fmt.binary ? bytes : decodeText(bytes), info);
     if (!res) throw new Error('het bestand is leeg of beschadigd');
-    if (fmt.app) return { fmt, title, type: fmt.app, data: res };
+    if (fmt.app) return { fmt, title: String(info.title || title).slice(0, 120), type: fmt.app, data: res };
     return { fmt, title: res.title || title, neutral: P.neutral.complete(res, title), open: res.open || fmt.open || 'write' };
   }
 
@@ -107,7 +113,15 @@
      Zonder type komt het in de app die bij het formaat hoort. Geeft het document, of null na een melding. */
   async function importFile(file, type) {
     try {
-      const result = await read(file.name, await bytesOf(file));
+      const bytes = await bytesOf(file);
+      /* Sommige bestanden horen bij een app zonder documenten (een e-mailbericht bij Mail) of bij een
+         bestaand document (een antwoord bij een formulier): het formaat handelt die zelf af. */
+      const fmt = detect(file.name, bytes);
+      if (fmt && fmt.handle && !type) {
+        await fmt.handle({ name: String(file.name).replace(/^.*[\\/]/, ''), bytes, path: file.path || null });
+        return { handled: true };
+      }
+      const result = await read(file.name, bytes);
       const target = type || result.type || result.open;
       if (!P.APPS[target] || P.APPS[target].single) throw new Error('dit bestand hoort niet bij een app met documenten');
       const data = dataFor(result, target);
