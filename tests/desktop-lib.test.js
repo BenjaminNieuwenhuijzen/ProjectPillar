@@ -60,13 +60,34 @@ test('bestandsnamen worden veilig en krijgen de juiste extensie', () => {
   assert.deepEqual(lib.filterFor('xyz'), { name: 'XYZ-bestand', extensions: ['xyz'] });
 });
 
-test('.pillar-bestanden worden uit de opdrachtregel gehaald', () => {
+test('bestanden worden uit de opdrachtregel gehaald', () => {
   const cwd = path.resolve('/werk');
   const exists = (f) => !f.includes('weg');
-  const argv = ['Pillar.exe', '--no-sandbox', 'Brief.pillar', 'notities.txt', path.resolve('/elders/Plan.PILLAR'), 'weg.pillar', 'Brief.pillar'];
-  assert.deepEqual(lib.fileArgs(argv, cwd, exists), [path.join(cwd, 'Brief.pillar'), path.resolve('/elders/Plan.PILLAR')]);
+  const argv = ['Pillar.exe', '--no-sandbox', 'Brief.pillar', 'notities.txt', path.resolve('/elders/Plan.PILLAR'), 'weg.pillar', 'Brief.pillar', '.', 'map', 'app.asar', 'main.js', '--app=write', ''];
+  assert.deepEqual(lib.fileArgs(argv, cwd, exists), [path.join(cwd, 'Brief.pillar'), path.join(cwd, 'notities.txt'), path.resolve('/elders/Plan.PILLAR')]);
+  assert.deepEqual(lib.fileArgs(['Pillar.exe', 'Verslag.docx', 'Cijfers.xlsx'], cwd, exists), [path.join(cwd, 'Verslag.docx'), path.join(cwd, 'Cijfers.xlsx')]);
   assert.deepEqual(lib.fileArgs(['Pillar.exe'], cwd, exists), []);
   assert.deepEqual(lib.fileArgs(undefined, cwd, exists), []);
+});
+
+test('de app uit de snelkoppeling wordt herkend', () => {
+  assert.equal(lib.appArg(['Pillar.exe', '--app=write']), 'write');
+  assert.equal(lib.appArg(['Pillar.exe', '--no-sandbox', '--app=mail', 'x.pillar']), 'mail');
+  assert.equal(lib.appArg(['Pillar.exe', '--app=onbekend']), null);
+  assert.equal(lib.appArg(['Pillar.exe', '--app=constructor']), null);
+  assert.equal(lib.appArg(['--app=write']), null, 'het eerste argument is het programma zelf');
+  assert.equal(lib.appArg(undefined), null);
+  assert.equal(lib.appOfPage('/write.html'), 'write');
+  assert.equal(lib.appOfPage('/index.html'), null);
+  assert.equal(lib.appOfPage('/js/write.js'), null);
+});
+
+test('het Openen-venster biedt alle ondersteunde bestanden aan', () => {
+  const filters = lib.openFilters();
+  assert.equal(filters[0].name, 'Alle ondersteunde bestanden');
+  for (const ext of ['pillar', 'docx', 'xlsx', 'pptx', 'odt', 'csv', 'txt', 'md', 'rtf', 'doc', 'xls', 'ppt']) assert.ok(filters[0].extensions.includes(ext), ext);
+  assert.deepEqual(filters[filters.length - 1], { name: 'Alle bestanden', extensions: ['*'] });
+  assert.equal(lib.filterFor('docx').name, 'Word-document');
 });
 
 test('schijffouten krijgen een uitleg in gewone taal', () => {

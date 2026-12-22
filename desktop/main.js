@@ -113,7 +113,21 @@ function writePillarFile(event, docId, text, force) {
   }
 }
 
+/* Een bestand van een ander programma (Word, Excel, tekst, …): het venster krijgt de inhoud en maakt er
+   een nieuw Pillar-document van. Het bestand zelf blijft zoals het is en wordt niet gekoppeld. */
+const MAX_FOREIGN = 200 * 1024 * 1024;
+function readForeignFile(file) {
+  const name = path.basename(file);
+  try {
+    if (fs.statSync(file).size > MAX_FOREIGN) return { ok: false, path: file, name, reason: 'error', message: 'het bestand is te groot om te openen' };
+    return { ok: true, foreign: true, path: file, name, bytes: new Uint8Array(fs.readFileSync(file)) };
+  } catch (e) {
+    return { ok: false, path: file, name, reason: e.code === 'ENOENT' ? 'missing' : 'error', message: lib.explain(e) };
+  }
+}
+
 function describe(file) {
+  if (lib.extOf(file) !== 'pillar') return readForeignFile(file);
   const res = readPillarFile(file);
   if (res.ok) {
     offered.add(lib.pathKey(file));
@@ -143,7 +157,47 @@ function focus(win) {
   win.focus();
 }
 
-function createWindow(file) {
+/* ---------- Eén pakket, losse apps ----------
+   Elke app heeft in Windows een eigen snelkoppeling, pictogram en knop op de taakbalk. Een venster
+   neemt de identiteit aan van de app die het toont. */
+const iconFile = (name) => path.join(app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(ROOT, 'build', 'icons'), name + '.ico');
+const APP_ID = 'app.pillar.desktop';
+
+function brand(win) {
+  if (process.platform !== 'win32' || win.isDestroyed()) return;
+  const u = lib.appUrl(win.webContents.getURL());
+  const type = u ? lib.appOfPage(u.pathname) : null;
+  if (win.pillarApp === type) return;
+  win.pillarApp = type;
+  const icon = iconFile(type || 'pillar');
+  try {
+    win.setAppDetails({
+      appId: type ? APP_ID + '.' + type : APP_ID,
+      appIconPath: icon,
+      appIconIndex: 0,
+      relaunchCommand: '"' + process.execPath + '"' + (type ? ' --app=' + type : ''),
+      relaunchDisplayName: type ? 'Pillar ' + lib.APPS[type] : 'Pillar',
+    });
+    if (fs.existsSync(icon)) win.setIcon(icon);
+  } catch (e) { /* zonder eigen identiteit werkt het venster gewoon */ }
+}
+
+/* Rechtermuisknop op Pillar in de taakbalk of het startmenu: direct naar een app. */
+function jumpList() {
+  if (process.platform !== 'win32') return;
+  try {
+    app.setUserTasks(Object.keys(lib.APPS).map((type) => ({
+      program: process.execPath,
+      arguments: '--app=' + type,
+      iconPath: iconFile(type),
+      iconIndex: 0,
+      title: 'Pillar ' + lib.APPS[type],
+      description: 'Pillar ' + lib.APPS[type] + ' openen',
+    })));
+  } catch (e) { /* niet onmisbaar */ }
+}
+
+function createWindow(file, appType) {
   const state = windowState();
   const win = new BrowserWindow({
     width: state.width,
@@ -186,12 +240,15 @@ function createWindow(file) {
     e.preventDefault();
     openExternal(url);
   });
-  wc.on('did-navigate', () => release(id));
+  wc.on('did-navigate', () => {
+    release(id);
+    brand(win);
+  });
   wc.on('before-input-event', (e, input) => shortcut(win, e, input));
   wc.on('context-menu', (e, params) => contextMenu(win, params));
 
   if (file) pending.set(id, file);
-  win.loadURL(HUB);
+  win.loadURL(appType && !file ? 'pillar://app/' + appType + '.html' : HUB);
   return win;
 }
 
@@ -355,12 +412,12 @@ function registerIpc() {
   sync('file:write-sync', writePillarFile);
   handle('file:write', writePillarFile);
 
-  handle('file:open', async (e) => {
+  handle('file:open', async (e, title) => {
     const res = await dialog.showOpenDialog(winOf(e), {
-      title: 'Pillar-bestand openen',
+      title: typeof title === 'string' && title ? title.slice(0, 60) : 'Openen',
       defaultPath: lastDir || app.getPath('documents'),
       properties: ['openFile'],
-      filters: [{ name: 'Pillar-bestand', extensions: ['pillar'] }, { name: 'Alle bestanden', extensions: ['*'] }],
+      filters: lib.openFilters(),
     });
     if (res.canceled || !res.filePaths.length) return null;
     lastDir = path.dirname(res.filePaths[0]);
@@ -471,13 +528,21 @@ function spellcheck() {
   } catch (e) { /* op Windows en macOS kiest het systeem de talen */ }
 }
 
+function isFile(file) {
+  try {
+    return fs.statSync(file).isFile();
+  } catch (e) {
+    return false;
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (e, argv, cwd) => {
-    const files = lib.fileArgs(argv, cwd, fs.existsSync);
+    const files = lib.fileArgs(argv, cwd, isFile);
     if (files.length) files.forEach(openFile);
-    else createWindow();
+    else createWindow(null, lib.appArg(argv));
   });
 
   app.whenReady().then(() => {
@@ -490,9 +555,10 @@ if (!app.requestSingleInstanceLock()) {
     });
     spellcheck();
     registerIpc();
-    const files = lib.fileArgs(process.argv, process.cwd(), fs.existsSync);
+    jumpList();
+    const files = lib.fileArgs(process.argv, process.cwd(), isFile);
     if (files.length) files.forEach((f) => createWindow(f));
-    else createWindow();
+    else createWindow(null, lib.appArg(process.argv));
   });
 
   app.on('window-all-closed', () => app.quit());

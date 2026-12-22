@@ -32,7 +32,7 @@ contextBridge.exposeInMainWorld('pillarDesktop', {
   unlink: (docId) => ipcRenderer.sendSync('file:unlink', docId),
   write: (docId, text, force) => ipcRenderer.invoke('file:write', docId, text, force === true),
   writeSync: (docId, text) => ipcRenderer.sendSync('file:write-sync', docId, text),
-  open: () => ipcRenderer.invoke('file:open'),
+  open: (title) => ipcRenderer.invoke('file:open', title),
   pickSave: (docId, name) => ipcRenderer.invoke('file:pick-save', docId, name),
   exportFile: (name, data) => ipcRenderer.invoke('file:export', name, data),
   exportPdf: (name) => ipcRenderer.invoke('file:export-pdf', name),

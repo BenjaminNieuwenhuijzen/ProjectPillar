@@ -12,11 +12,11 @@
   }
   if (D) {
     document.title = 'Pillar';
-    document.querySelector('.badge').textContent = 'Desktop-app · V1';
+    document.querySelector('.badge').textContent = 'Windows-app · V2';
     document.querySelector('.hero p').textContent =
-      'Schrijf, reken, presenteer, plan en teken op je eigen pc, zonder account. Kies Opslaan om een bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
+      'Schrijf, reken, presenteer, plan, mail en teken op je eigen pc, zonder account. Open je bestanden van Word, Excel en PowerPoint, of kies Opslaan om een Pillar-bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
     document.querySelector('.hub-foot span').textContent =
-      'Pillar V1. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
+      'Pillar V2. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
   }
 
   /* De eerste drie zijn de grote zuilen; de rest staat compact op de tweede rij. */
@@ -241,6 +241,30 @@
   }
 
   document.getElementById('btn-open').addEventListener('click', () => P.files.open());
+
+  /* Een bestand op de startpagina loslaten opent het, wat voor bestand het ook is. */
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth++;
+    document.body.classList.add('dropping');
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) document.body.classList.remove('dropping');
+  });
+  window.addEventListener('dragover', (e) => hasFiles(e) && e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove('dropping');
+    const file = e.dataTransfer.files[0];
+    if (file) P.files.openPicked(file);
+  });
+  P.showFlash();
   if (D) {
     D.onLibraryChanged(render);
     document.addEventListener('keydown', (e) => {

@@ -75,6 +75,52 @@
 
   const fileName = (path) => String(path).split(/[\\/]/).pop();
 
+  /* Laadt een script van Pillar zelf, één keer. Wat al op de pagina staat, telt als geladen. */
+  const scripts = new Map();
+  P.loadScript = function (src) {
+    if (scripts.has(src)) return scripts.get(src);
+    const have = [...document.scripts].some((n) => (n.getAttribute('src') || '').split('?')[0] === src);
+    const p = have
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+        const n = P.el('script', { src });
+        n.addEventListener('load', () => resolve());
+        n.addEventListener('error', () => reject(new Error('Kan ' + src + ' niet laden')));
+        document.head.append(n);
+      });
+    scripts.set(src, p);
+    return p;
+  };
+
+  /* De omzetters voor andere bestandstypen worden pas geladen als iemand ze nodig heeft. */
+  let formats = null;
+  P.withFormats = function () {
+    if (!formats) {
+      formats = P.loadScript('js/neutral.js')
+        .then(() => P.loadScript('js/formats.js'))
+        .then(() => P.formats.ready())
+        .then(() => P.formats);
+      formats.catch(() => {
+        formats = null;
+      });
+    }
+    return formats;
+  };
+
+  /* Een melding die de volgende pagina laat zien (voor als er meteen wordt doorgestuurd). */
+  P.flash = function (msg) {
+    try {
+      sessionStorage.setItem('pillar:flash', msg);
+    } catch (e) { /* dan maar geen melding */ }
+  };
+  P.showFlash = function () {
+    try {
+      const msg = sessionStorage.getItem('pillar:flash');
+      sessionStorage.removeItem('pillar:flash');
+      if (msg) P.toast(msg, 8000);
+    } catch (e) { /* geen opslag beschikbaar */ }
+  };
+
   /* ---------- Pictogrammen ---------- */
   const ICONS = {
     undo: 'M8 5 3 10l5 5M3 10h11a5.5 5.5 0 0 1 0 11h-3',
@@ -564,28 +610,63 @@
   }
 
   P.files = {
-    /* Openen…: in de browser via een bestandskiezer, in de bureaublad-app rechtstreeks van schijf. */
-    async open() {
+    /* Openen…: in de browser via een bestandskiezer, in de bureaublad-app rechtstreeks van schijf.
+       Een Pillar-bestand gaat open zoals het is; elk ander bestand (Word, Excel, tekst, …) wordt een
+       nieuw Pillar-document. Met into komt de inhoud in die app terecht, wat voor bestand het ook is. */
+    async open(into) {
       if (D) {
-        const f = await D.open();
-        if (f) P.files.openFromDisk(f);
+        const f = await D.open(into ? 'Importeren' : '');
+        if (f) P.files.openFromDisk(f, into);
         return;
       }
-      const f = await P.pickFile('.pillar,application/json');
-      const d = f && (await P.importPillarFile(f));
-      if (d) location.href = P.urlFor(d);
+      const f = await P.pickFile('');
+      if (f) P.files.openPicked(f, into);
+    },
+
+    /* Een bestand uit de bestandskiezer van de browser, of een bestand dat op de pagina is losgelaten. */
+    async openPicked(file, into) {
+      if (/\.pillar$/i.test(file.name) && !into) {
+        const d = await P.importPillarFile(file);
+        if (d) location.href = P.urlFor(d);
+        return;
+      }
+      P.files.convertAndOpen(file, into);
+    },
+
+    /* Zet een bestand om naar een nieuw document en opent dat. file is een File of { name, bytes }. */
+    async convertAndOpen(file, into, onFail) {
+      P.toast('“' + fileName(file.name) + '” wordt geopend…', 20000);
+      let doc = null;
+      try {
+        const F = await P.withFormats();
+        const payload = /\.pillar$/i.test(file.name) ? parsePayload(file.text != null ? file.text : await file.text()) : null;
+        if (payload) doc = P.store.create(into, payloadTitle(payload, fileName(file.name)), F.dataFor({ type: payload.type, data: payload.data, title: payload.title }, into));
+        else doc = await F.importFile(file, into);
+      } catch (e) {
+        P.toast('Kan “' + fileName(file.name) + '” niet openen: ' + ((e && e.message) || 'onbekende fout') + '.', 8000);
+      }
+      if (doc) location.href = P.urlFor(doc);
+      else if (onFail) onFail();
     },
 
     /* Opent een bestand dat het hoofdproces heeft ingelezen. Geeft true als de pagina wisselt. */
-    openFromDisk(f) {
+    openFromDisk(f, into, onFail) {
       if (!f.ok) {
         P.toast('Kan “' + f.name + '” niet openen: ' + f.message + '.', 7000);
         return false;
+      }
+      if (f.foreign) {
+        P.files.convertAndOpen({ name: f.name, bytes: f.bytes }, into, onFail);
+        return true;
       }
       const payload = parsePayload(f.text);
       if (!payload) {
         P.toast('“' + f.name + '” is geen geldig Pillar-bestand.', 6000);
         return false;
+      }
+      if (into && payload.type !== into) {
+        P.files.convertAndOpen({ name: f.name, text: f.text }, into, onFail);
+        return true;
       }
       /* Staat dit bestand al in de lijst, dan gaat hetzelfde document open; openDoc haalt de versie van schijf erbij. */
       let doc = f.docId ? P.store.get(f.docId) : null;
@@ -610,7 +691,14 @@
     /* Het bestand waarmee de app is gestart (dubbelklik in de Verkenner), als dat er is. */
     openPending() {
       const f = D && D.takePending();
-      return !!f && P.files.openFromDisk(f);
+      if (!f) return false;
+      /* Mislukt het omzetten, dan komt de startpagina alsnog in beeld, met de melding erbij. */
+      const failed = () => {
+        const n = document.querySelector('.toast');
+        if (n && n.textContent) P.flash(n.textContent);
+        location.replace('index.html');
+      };
+      return P.files.openFromDisk(f, null, failed);
     },
 
     /* Opslaan als…: de gebruiker kiest een plek; daarna hoort het document bij dat bestand. */
@@ -917,11 +1005,11 @@
     });
     title.addEventListener('keydown', (e) => e.key === 'Enter' && title.blur());
     const menus = P.el('nav', { class: 'ab-menus' });
-    for (const m of opts.menus || []) {
+    (opts.menus || []).forEach((m, i) => {
       const b = P.el('button', { type: 'button', class: 'ab-menu-btn', text: m.label });
-      P.attachMenu(b, m.items);
+      P.attachMenu(b, i === 0 && opts.file ? () => withExtras(typeof m.items === 'function' ? m.items() : m.items) : m.items);
       menus.append(b);
-    }
+    });
     const actions = P.el('div', { class: 'ab-actions' });
     const buttons = (opts.actions || []).slice();
     if (D && opts.file) buttons.unshift({ label: 'Opslaan', icon: 'save', title: 'Opslaan als bestand op je pc (Ctrl+S)', onClick: () => opts.file.save(false) });
@@ -963,10 +1051,18 @@
         else window.print();
       });
     }
-    return {
+    const withDoc = (fn) => () => {
+      flush();
+      P.withFormats().then((F) => F[fn](doc, flush), () => P.toast('De omzetters konden niet worden geladen.'));
+    };
+    common = {
       save,
       newDoc: { label: 'Nieuw', icon: 'file', kbd: D && 'Ctrl+N', action: newDoc },
-      openPillar: { label: D ? 'Openen…' : 'Pillar-bestand openen…', icon: 'folder', kbd: D && 'Ctrl+O', action: () => P.files.open() },
+      openPillar: { label: 'Openen…', icon: 'folder', kbd: D && 'Ctrl+O', action: () => P.files.open() },
+      /* Deze drie zet mountAppBar zelf in het Bestand-menu van elke app. */
+      importAny: { label: 'Importeren uit ander bestand…', icon: 'upload', action: () => P.files.open(doc.type) },
+      exportAs: { label: 'Exporteren als ander bestandstype…', icon: 'download', action: withDoc('exportDialog') },
+      openIn: { label: 'Openen in andere app…', icon: 'grid', action: withDoc('openInDialog') },
       savePillar: D
         ? { label: 'Opslaan', icon: 'save', kbd: 'Ctrl+S', action: () => save(false) }
         : {
@@ -989,5 +1085,24 @@
       },
       toHub: { label: 'Alle bestanden', icon: 'grid', action: () => (location.href = 'index.html') },
     };
+    return common;
   };
+
+  /* Voegt Importeren, Exporteren als en Openen in andere app toe aan het Bestand-menu van een app. */
+  let common = null;
+  function withExtras(items) {
+    const out = items.filter((it) => it != null && it !== false);
+    if (!common || out.includes(common.importAny)) return out;
+    const after = (refs, item) => {
+      const at = Math.max(...refs.map((r) => out.indexOf(r)));
+      if (at >= 0) out.splice(at + 1, 0, item);
+      return at >= 0;
+    };
+    after([common.openPillar, common.newDoc], common.importAny);
+    after([common.pdf, common.saveAs, common.savePillar].filter(Boolean), common.exportAs);
+    const hub = out.indexOf(common.toHub);
+    if (hub >= 0) out.splice(hub > 0 && out[hub - 1] === '-' ? hub - 1 : hub, 0, '-', common.openIn);
+    else out.push('-', common.openIn);
+    return out;
+  }
 })();
