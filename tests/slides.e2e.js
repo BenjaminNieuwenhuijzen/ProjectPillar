@@ -273,7 +273,7 @@ test('sprekersweergave: huidige en volgende dia, notities, klok en verstreken ti
   });
   try {
     await menu(win, 'Presenteren', 'Met sprekersweergave');
-    /* De bureaublad-app opent geen tweede venster; de sprekersweergave staat dan naast de dia. */
+    /* Met één scherm opent de bureaublad-app geen tweede venster; de sprekersweergave staat dan naast de dia. */
     await win.waitForSelector('#present.speaker .speaker-side');
     assert.equal(await win.textContent('.sp-where'), 'Dia 1 van 2 · stap 0 van 1');
     assert.equal(await win.textContent('.sp-notes'), 'Welkom iedereen.');
@@ -303,6 +303,47 @@ test('sprekersweergave: huidige en volgende dia, notities, klok en verstreken ti
     await win.keyboard.press('s');
     assert.equal(await win.locator('.speaker-side').count(), 1);
     await win.click('.sp-nav button:has-text("Presentatie beëindigen")');
+    await until(async () => !(await win.isVisible('#present')), 'presentatie gesloten');
+    assert.deepEqual(errors, []);
+  } finally {
+    await app.close();
+  }
+});
+
+test('sprekersweergave in een eigen venster bij een tweede scherm', async () => {
+  const { app, win, errors } = await launch({
+    theme: 'marmer',
+    slides: [
+      { id: 's1', bg: null, notes: 'Welkom iedereen.', els: [T('t1', 'Opening', { role: 'title' })] },
+      { id: 's2', bg: null, notes: 'Bedankt.', els: [T('t2', 'Tweede dia', { role: 'title' })] },
+    ],
+  });
+  try {
+    /* Doe alsof er een tweede scherm is aangesloten. */
+    await win.evaluate(() => Object.defineProperty(window.screen, 'isExtended', { configurable: true, get: () => true }));
+    const [side] = await Promise.all([app.waitForEvent('window'), menu(win, 'Presenteren', 'Met sprekersweergave')]);
+    await side.waitForLoadState('load');
+    assert.match(side.url(), /slides\.html\?presenter=/);
+    await until(async () => (await side.textContent('.sp-where')) === 'Dia 1 van 2', 'de sprekersweergave volgt de presentatie');
+    assert.equal(await side.textContent('.sp-notes'), 'Welkom iedereen.');
+    assert.match(await side.textContent('.pw-stage'), /Opening/);
+    assert.equal(await win.locator('.speaker-side').count(), 0, 'in het presentatievenster staat geen zijpaneel');
+
+    /* Bedienen kan vanuit beide vensters. */
+    await side.click('.sp-nav button[title^="Volgende"]');
+    await until(async () => (await side.textContent('.sp-where')) === 'Dia 2 van 2', 'volgende dia vanuit de sprekersweergave');
+    assert.match(await win.textContent('#present'), /Tweede dia/);
+    assert.equal(await side.textContent('.sp-notes'), 'Bedankt.');
+    await win.keyboard.press('ArrowLeft');
+    await until(async () => (await side.textContent('.sp-where')) === 'Dia 1 van 2', 'vorige dia vanuit de presentatie');
+
+    /* Het venster kan nergens anders heen en sluit met de presentatie. */
+    await side.evaluate(() => { location.href = 'https://voorbeeld.invalid/'; }).catch(() => {});
+    await side.waitForTimeout(300);
+    assert.match(side.url(), /slides\.html\?presenter=/);
+    const closed = side.waitForEvent('close');
+    await win.keyboard.press('Escape');
+    await closed;
     await until(async () => !(await win.isVisible('#present')), 'presentatie gesloten');
     assert.deepEqual(errors, []);
   } finally {
@@ -536,9 +577,17 @@ test('meerdere elementen: uitlijnen, verdelen, groeperen, draaien, doorzichtighe
     assert.equal(b.shape, 'star');
     assert.equal(await win.evaluate(() => document.querySelector('.stage .el[data-id="b"]').style.rotate), '30deg');
     assert.equal(await win.locator('.stage .el[data-id="b"].shadow').count(), 1);
-    /* Draaien met de greep: naar rechts slepen vanaf boven het midden geeft een kwartslag. */
+    /* Draaien met de greep: de greep van boven het midden naar rechts ervan slepen geeft een kwartslag.
+       Het doel is berekend uit het midden van het element, zodat de venstergrootte er niet toe doet. */
     await win.click('.stage .el[data-id="a"]');
-    await dragHandle('rot', 120, 56);
+    const around = await win.locator('.stage .el[data-id="a"]').boundingBox();
+    const grip = await win.locator('.sel-box .handle[data-dir="rot"]').boundingBox();
+    const mid = { x: around.x + around.width / 2, y: around.y + around.height / 2 };
+    await win.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await win.mouse.down();
+    await win.mouse.move(mid.x + 60, mid.y - 60);
+    await win.mouse.move(mid.x + 120, mid.y);
+    await win.mouse.up();
     await until(async () => Math.abs(((await get('a')).rot || 0) - 90) <= 3, 'gedraaid met de greep');
 
     /* Bijsnijden: de rechterrand 50 naar binnen; het beeld zelf blijft even groot. */

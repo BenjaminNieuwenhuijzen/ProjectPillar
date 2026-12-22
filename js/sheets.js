@@ -1550,6 +1550,17 @@
         if (e.key.length === 1 && !e.altKey) startEdit('enter', '');
     }
   });
+  /* Na een menukeuze of het hertekenen van een grafiek kan de focus even nergens staan (of nog op een
+     knop van de grafiek). Toetsen horen dan toch bij het blad: zet de focus terug en geef de toets door. */
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (edit || document.querySelector('dialog[open]') || document.querySelector('.menu')) return;
+    const onChart = t instanceof Element && !!t.closest('.chart') && ['Delete', 'Backspace', 'Escape'].includes(e.key);
+    if (t !== document.body && !onChart) return;
+    wrap.focus({ preventScroll: true });
+    const copy = new KeyboardEvent('keydown', { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey, cancelable: true });
+    if (!wrap.dispatchEvent(copy)) e.preventDefault();
+  });
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -2808,6 +2819,16 @@
     touch.flush();
     doc.data = book;
   });
+  /* Echte Excel- en OpenDocument-bestanden komen van de omzetters (js/fmt-xlsx.js en js/fmt-ods.js). */
+  function exportTo(id) {
+    if (edit) endEdit(true, 0, 0);
+    touch.flush();
+    doc.data = book;
+    P.withFormats().then((F) => F.exportDoc(doc, id)).then(
+      (res) => P.download(res.name, res.content),
+      (e) => P.toast('Exporteren mislukt: ' + ((e && e.message) || 'onbekende fout') + '.', 7000)
+    );
+  }
   P.mountAppBar({
     type: 'sheets', doc, onTitle: touch, file: common,
     menus: [
@@ -2821,6 +2842,8 @@
           common.savePillar,
           common.saveAs,
           { label: 'Dit blad ' + P.exportVerb.toLowerCase() + ' als CSV', icon: 'download', action: exportCSV },
+          { label: P.exportVerb + ' als Excel (.xlsx)', icon: 'download', action: () => exportTo('xlsx') },
+          { label: P.exportVerb + ' als OpenDocument (.ods)', icon: 'download', action: () => exportTo('ods') },
           common.pdf,
           '-',
           { label: 'Afdrukken of opslaan als pdf', icon: 'print', kbd: 'Ctrl+P', action: () => window.print() },

@@ -2,7 +2,7 @@
    Toont de pagina's van Pillar in een venster en regelt alles wat een browser niet mag:
    bestanden op schijf lezen en schrijven, Openen- en Opslaan-vensters en .pillar-bestanden uit de Verkenner. */
 'use strict';
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, screen, session, shell } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -236,10 +236,17 @@ function createWindow(file, appType) {
   wc.setWindowOpenHandler(({ url }) => {
     /* De sprekersweergave van Slides is een eigen venster naast de presentatie. */
     if (lib.isPresenterUrl(url)) {
+      /* Zet het venster op het scherm waar de presentatie niet staat. */
+      const here = screen.getDisplayMatching(win.getBounds());
+      const other = screen.getAllDisplays().find((d) => d.id !== here.id);
+      const area = (other || here).workArea;
+      const width = Math.min(1100, area.width - 80);
+      const height = Math.min(680, area.height - 80);
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
-          width: 1100, height: 680, minWidth: 640, minHeight: 400, title: 'Sprekersweergave – Pillar Slides', autoHideMenuBar: true,
+          x: Math.round(area.x + (area.width - width) / 2), y: Math.round(area.y + (area.height - height) / 2),
+          width, height, minWidth: 640, minHeight: 400, title: 'Sprekersweergave – Pillar Slides', autoHideMenuBar: true,
           webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
         },
       };

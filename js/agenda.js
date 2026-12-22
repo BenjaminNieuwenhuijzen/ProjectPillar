@@ -379,7 +379,8 @@
   function newEvent(o) {
     const date = (o && o.date) || cur;
     let start = '09:00';
-    if (date === C.today()) start = C.timeOf(Math.min(23, new Date().getHours() + 1) * 60);
+    /* Het eerstvolgende hele uur, maar niet later dan 22:00: zo past er altijd een vol uur voor middernacht. */
+    if (date === C.today()) start = C.timeOf(Math.min(22, new Date().getHours() + 1) * 60);
     const ev = event({ date, start, stop: C.timeOf(C.minutes(start) + 60), cat: (data.cats.find((c) => !c.hidden) || {}).id || '', ...o });
     if (ev.allDay) ev.start = ev.stop = '';
     editEvent(ev, ev.date, true);

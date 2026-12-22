@@ -2619,8 +2619,11 @@
     let win = null;
     /* Een nieuw venster haalt de browser soms uit volledig scherm; dat is geen reden om te stoppen. */
     p.keepUntil = Date.now() + 1500;
+    /* In de Windows-app heeft een eigen venster alleen zin met een tweede scherm: de presentatie vult
+       het ene scherm, de sprekersweergave komt op het andere. Met één scherm staat ze naast de dia. */
+    const ownWindow = !P.desktop || !!(window.screen && window.screen.isExtended);
     try {
-      win = window.open(location.pathname.split('/').pop() + '?presenter=' + doc.id, 'pillar-presenter-' + doc.id, 'popup,width=1100,height=680');
+      if (ownWindow) win = window.open(location.pathname.split('/').pop() + '?presenter=' + doc.id, 'pillar-presenter-' + doc.id, 'popup,width=1100,height=680');
     } catch (e) {
       win = null;
     }
