@@ -1683,6 +1683,16 @@
     doc.data = collect();
   });
   const name = () => P.safeName(doc.title);
+  /* Echte Word- en OpenDocument-bestanden komen van de omzetters (js/fmt-docx.js en js/fmt-odt.js). */
+  function exportTo(id) {
+    refreshTocNumbers();
+    flush();
+    doc.data = collect();
+    P.withFormats().then((F) => F.exportDoc(doc, id)).then(
+      (res) => P.download(res.name, res.content),
+      (e) => P.toast('Exporteren mislukt: ' + ((e && e.message) || 'onbekende fout') + '.', 7000)
+    );
+  }
   const print = () => window.print();
   window.addEventListener('beforeprint', () => {
     refreshTocNumbers();
@@ -1707,7 +1717,8 @@
           common.savePillar,
           common.saveAs,
           { label: P.exportVerb + ' als webpagina (.html)', icon: 'download', action: () => P.download(name() + '.html', fullHtml(false), 'text/html;charset=utf-8') },
-          { label: P.exportVerb + ' voor Word (.doc)', icon: 'download', action: () => P.download(name() + '.doc', '\ufeff' + fullHtml(true), 'application/msword') },
+          { label: P.exportVerb + ' als Word (.docx)', icon: 'download', action: () => exportTo('docx') },
+          { label: P.exportVerb + ' als OpenDocument (.odt)', icon: 'download', action: () => exportTo('odt') },
           { label: P.exportVerb + ' als platte tekst (.txt)', icon: 'download', action: () => P.download(name() + '.txt', plainText(), 'text/plain;charset=utf-8') },
           common.pdf && Object.assign({}, common.pdf, {
             action() {
