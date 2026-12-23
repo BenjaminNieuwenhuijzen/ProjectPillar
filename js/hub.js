@@ -11,6 +11,9 @@
     return;
   }
   if (D) {
+    /* In de Windows-app zelf heeft de koppeling naar de installer geen zin. */
+    const win = document.getElementById('btn-windows');
+    if (win) win.remove();
     document.title = 'Pillar';
     document.querySelector('.badge').textContent = 'Windows-app · V2';
     document.querySelector('.hero p').textContent =
@@ -23,19 +26,19 @@
   const APPS = [
     {
       type: 'write', kind: 'Documenten',
-      desc: 'Brieven, verslagen en notities met koppen, lijsten, tabellen en afbeeldingen.',
+      desc: 'Brieven en verslagen met pagina’s, kop- en voetteksten, een inhoudsopgave en opmerkingen. Opent en bewaart Word-bestanden.',
       newLabel: 'Nieuw document',
       templates: [['brief', 'Brief'], ['notulen', 'Notulen'], ['verslag', 'Verslag']],
     },
     {
       type: 'sheets', kind: 'Spreadsheets',
-      desc: 'Rekenbladen met formules, opmaak, meerdere bladen en import en export van CSV.',
+      desc: 'Rekenbladen met formules, grafieken, filters en voorwaardelijke opmaak. Opent en bewaart Excel-bestanden.',
       newLabel: 'Nieuwe spreadsheet',
       templates: [['begroting', 'Begroting'], ['urenstaat', 'Urenstaat'], ['factuur', 'Factuur']],
     },
     {
       type: 'slides', kind: 'Presentaties',
-      desc: 'Dia’s met tekst, vormen en afbeeldingen, thema’s en een presentatiemodus.',
+      desc: 'Dia’s met thema’s, tabellen, grafieken, overgangen en een sprekersweergave. Opent en bewaart PowerPoint-bestanden.',
       newLabel: 'Nieuwe presentatie',
       templates: [['pitch', 'Pitch'], ['update', 'Projectupdate']],
     },

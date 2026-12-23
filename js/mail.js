@@ -56,7 +56,10 @@
     w.append(card('mail', 'Pillar Mail werkt in de Windows-app', [
       'Een browser mag geen rechtstreekse verbinding maken met een mailserver. Daarom lees en schrijf je e-mail met Pillar voor Windows: die praat via IMAP en SMTP met je eigen account.',
       'Installeer Pillar voor Windows en open daar Mail. Je andere Pillar-apps werken ook gewoon hier in de browser.',
-    ], [el('a', { class: 'btn primary', href: 'index.html', text: 'Terug naar Pillar-start' })]));
+    ], [
+      el('a', { class: 'btn primary', href: 'https://github.com/BenjaminNieuwenhuijzen/ProjectPillar/releases/latest', target: '_blank', rel: 'noopener', text: 'Pillar voor Windows downloaden' }),
+      el('a', { class: 'btn', href: 'index.html', text: 'Terug naar Pillar-start' }),
+    ]));
     return;
   }
 
