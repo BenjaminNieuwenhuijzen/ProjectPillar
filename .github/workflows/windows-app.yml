@@ -1,5 +1,7 @@
-# Bouwt Pillar voor Windows: test de app op een echte Windows-machine en levert de installer
-# en de draagbare versie af als downloadbaar artefact bij deze run.
+# Bouwt Pillar voor Windows: test de app op een echte Windows-machine, bouwt de installer, installeert
+# die, test de geïnstalleerde app, de-installeert weer en levert de installer af als downloadbaar
+# artefact bij deze run. Met "release" aangevinkt (handmatig starten) komt de installer ook als
+# GitHub Release beschikbaar.
 name: Windows-app
 
 on:
@@ -7,6 +9,11 @@ on:
     branches: [main, 'claude/**']
     paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'De installer als GitHub Release publiceren'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,9 +24,11 @@ concurrency:
 
 jobs:
   build:
-    name: Testen en bouwen
+    name: Testen, bouwen en installeren
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -28,12 +37,49 @@ jobs:
           cache: npm
       - name: Afhankelijkheden installeren
         run: npm ci
-      - name: Tests van de formules en de hulpfuncties
+      - name: Versie bepalen
+        id: version
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Tests van de rekenmodules en de omzetters
         run: npm test
+      # Ook als een test faalt, lopen de volgende stappen door: zo laat één run alles zien wat er mis is.
       - name: Tests van de app zelf
+        if: ${{ !cancelled() }}
         run: npm run test:desktop
       - name: Installer en draagbare versie bouwen
+        if: ${{ !cancelled() }}
         run: npm run dist
+      - name: Installer uitvoeren (stil)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/Pillar-Setup-*.exe | Select-Object -First 1
+          Write-Host "Installeren: $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "De installer eindigde met code $($p.ExitCode)" }
+      - name: Controleren wat er is geïnstalleerd
+        if: ${{ !cancelled() }}
+        run: node tests/installed-check.js
+      - name: De geïnstalleerde app testen
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $env:PILLAR_EXE = Join-Path $env:LOCALAPPDATA 'Programs\Pillar\Pillar.exe'
+          node --test --test-concurrency=1 tests/suite.e2e.js
+      - name: De-installeren (stil)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Get-Process Pillar -ErrorAction SilentlyContinue | Stop-Process -Force
+          $un = Join-Path $env:LOCALAPPDATA 'Programs\Pillar\Uninstall Pillar.exe'
+          $p = Start-Process -FilePath $un -ArgumentList '/S' -Wait -PassThru
+          # De de-installer kopieert zichzelf en gaat in die kopie verder; wacht tot de map leeg is.
+          for ($i = 0; $i -lt 60 -and (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Pillar\Pillar.exe')); $i++) { Start-Sleep -Seconds 1 }
+          Start-Sleep -Seconds 3
+      - name: Controleren dat alles is opgeruimd
+        if: ${{ !cancelled() }}
+        run: node tests/installed-check.js weg
       - uses: actions/upload-artifact@v6
         with:
           name: Pillar-voor-Windows
@@ -41,3 +87,36 @@ jobs:
             dist/Pillar-Setup-*.exe
             dist/Pillar-*-draagbaar.exe
           if-no-files-found: error
+
+  release:
+    name: Release publiceren
+    needs: build
+    # Handmatig gestart met "release" aangevinkt, of een push waarvan het commitbericht [release] bevat.
+    if: (github.event_name == 'workflow_dispatch' && inputs.release) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Pillar-voor-Windows
+          path: dist
+      - name: Release maken of bijwerken
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          notes="Pillar $VERSION voor Windows.
+
+          - **Pillar-Setup-$VERSION.exe** installeert het hele pakket voor jouw gebruiker (geen beheerdersrechten nodig), met een snelkoppeling per app in het startmenu.
+          - **Pillar-$VERSION-draagbaar.exe** start Pillar zonder te installeren.
+
+          De app is niet digitaal ondertekend. Windows toont bij de eerste start \"Uw pc wordt beschermd\"; kies **Meer informatie → Toch uitvoeren**."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.exe --clobber
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" dist/*.exe --target "$GITHUB_SHA" --title "Pillar $VERSION" --notes "$notes"
+          fi

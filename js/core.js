@@ -18,6 +18,10 @@
     agenda: { name: 'Agenda', kind: 'Agenda', page: 'agenda.html', color: '#2470c9', icon: 'calendar' },
     base: { name: 'Base', kind: 'Database', page: 'base.html', color: '#5d7c1d', icon: 'database' },
     draw: { name: 'Draw', kind: 'Tekening', page: 'draw.html', color: '#b0409c', icon: 'shapes' },
+    project: { name: 'Project', kind: 'Planning', page: 'project.html', color: '#cc5a14', icon: 'gantt' },
+    forms: { name: 'Forms', kind: 'Formulier', page: 'forms.html', color: '#128a5c', icon: 'form' },
+    /* Mail heeft geen documenten: single betekent één app zonder eigen bestanden. */
+    mail: { name: 'Mail', kind: 'E-mail', page: 'mail.html', color: '#46618f', icon: 'mail', single: true },
   };
 
   /* ---------- Kleine hulpjes ---------- */
@@ -70,6 +74,52 @@
   P.safeName = (s) => (String(s || 'pillar').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'pillar');
 
   const fileName = (path) => String(path).split(/[\\/]/).pop();
+
+  /* Laadt een script van Pillar zelf, één keer. Wat al op de pagina staat, telt als geladen. */
+  const scripts = new Map();
+  P.loadScript = function (src) {
+    if (scripts.has(src)) return scripts.get(src);
+    const have = [...document.scripts].some((n) => (n.getAttribute('src') || '').split('?')[0] === src);
+    const p = have
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+        const n = P.el('script', { src });
+        n.addEventListener('load', () => resolve());
+        n.addEventListener('error', () => reject(new Error('Kan ' + src + ' niet laden')));
+        document.head.append(n);
+      });
+    scripts.set(src, p);
+    return p;
+  };
+
+  /* De omzetters voor andere bestandstypen worden pas geladen als iemand ze nodig heeft. */
+  let formats = null;
+  P.withFormats = function () {
+    if (!formats) {
+      formats = P.loadScript('js/neutral.js')
+        .then(() => P.loadScript('js/formats.js'))
+        .then(() => P.formats.ready())
+        .then(() => P.formats);
+      formats.catch(() => {
+        formats = null;
+      });
+    }
+    return formats;
+  };
+
+  /* Een melding die de volgende pagina laat zien (voor als er meteen wordt doorgestuurd). */
+  P.flash = function (msg) {
+    try {
+      sessionStorage.setItem('pillar:flash', msg);
+    } catch (e) { /* dan maar geen melding */ }
+  };
+  P.showFlash = function () {
+    try {
+      const msg = sessionStorage.getItem('pillar:flash');
+      sessionStorage.removeItem('pillar:flash');
+      if (msg) P.toast(msg, 8000);
+    } catch (e) { /* geen opslag beschikbaar */ }
+  };
 
   /* ---------- Pictogrammen ---------- */
   const ICONS = {
@@ -136,6 +186,23 @@
   ICONS.calendar = 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4';
   ICONS.database = 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3';
   ICONS.help = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01';
+
+  ICONS.gantt = 'M4 4v16h16M8 7.5h7M10.5 11.5h8M8 15.5h5';
+  ICONS.form = 'M6 3h12v18H6zM9 8h.01M12 8h3M9 12h.01M12 12h3M9 16h.01M12 16h3';
+  ICONS.send = 'M4 12l16-7-6 15-3-6zM11 14l9-9';
+  ICONS.reply = 'M10 6l-6 6 6 6M4 12h9a7 7 0 0 1 7 7';
+  ICONS.inbox = 'M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2.5h4l1-2.5h5';
+  ICONS.attach = 'M19 11.5l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.5 0 0 1-2.2-2.1L14 8';
+  ICONS.chart = 'M4 4v16h16M8 16v-5M12 16V8M16 16v-3';
+  ICONS.settings = 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1';
+  ICONS.refresh = 'M20 5v5h-5M4 19v-5h5M19.5 10A8 8 0 0 0 5.3 7.5M4.5 14a8 8 0 0 0 14.2 2.5';
+  ICONS.eye = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z';
+  ICONS.flag = 'M5 21V4M5 5h12l-2.5 4 2.5 4H5';
+  ICONS.clock = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2';
+  ICONS.users = 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.600-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 4.7a3.5 3.5 0 0 1 0 6.6M18 15.3c1.9.700 3.1 2.3 3.5 4.7';
+
+  /* Een app kan eigen pictogrammen toevoegen: P.addIcons({ naam: 'svg-pad' }). */
+  P.addIcons = (map) => Object.assign(ICONS, map);
 
   P.icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`;
 
@@ -340,7 +407,7 @@
     } catch (e) {
       return null;
     }
-    return payload && P.APPS[payload.type] && payload.data != null && typeof payload.data === 'object' ? payload : null;
+    return payload && P.APPS[payload.type] && !P.APPS[payload.type].single && payload.data != null && typeof payload.data === 'object' ? payload : null;
   }
 
   const payloadTitle = (payload, name) => String(payload.title || name.replace(/\.pillar$/i, '')).slice(0, 200);
@@ -543,28 +610,64 @@
   }
 
   P.files = {
-    /* Openen…: in de browser via een bestandskiezer, in de bureaublad-app rechtstreeks van schijf. */
-    async open() {
+    /* Openen…: in de browser via een bestandskiezer, in de bureaublad-app rechtstreeks van schijf.
+       Een Pillar-bestand gaat open zoals het is; elk ander bestand (Word, Excel, tekst, …) wordt een
+       nieuw Pillar-document. Met into komt de inhoud in die app terecht, wat voor bestand het ook is. */
+    async open(into) {
       if (D) {
-        const f = await D.open();
-        if (f) P.files.openFromDisk(f);
+        const f = await D.open(into ? 'Importeren' : '');
+        if (f) P.files.openFromDisk(f, into);
         return;
       }
-      const f = await P.pickFile('.pillar,application/json');
-      const d = f && (await P.importPillarFile(f));
-      if (d) location.href = P.urlFor(d);
+      const f = await P.pickFile('');
+      if (f) P.files.openPicked(f, into);
+    },
+
+    /* Een bestand uit de bestandskiezer van de browser, of een bestand dat op de pagina is losgelaten. */
+    async openPicked(file, into) {
+      if (/\.pillar$/i.test(file.name) && !into) {
+        const d = await P.importPillarFile(file);
+        if (d) location.href = P.urlFor(d);
+        return;
+      }
+      P.files.convertAndOpen(file, into);
+    },
+
+    /* Zet een bestand om naar een nieuw document en opent dat. file is een File of { name, bytes }. */
+    async convertAndOpen(file, into, onFail) {
+      P.toast('“' + fileName(file.name) + '” wordt geopend…', 20000);
+      let doc = null;
+      try {
+        const F = await P.withFormats();
+        const payload = /\.pillar$/i.test(file.name) ? parsePayload(file.text != null ? file.text : await file.text()) : null;
+        if (payload) doc = P.store.create(into, payloadTitle(payload, fileName(file.name)), F.dataFor({ type: payload.type, data: payload.data, title: payload.title }, into));
+        else doc = await F.importFile(file, into);
+      } catch (e) {
+        P.toast('Kan “' + fileName(file.name) + '” niet openen: ' + ((e && e.message) || 'onbekende fout') + '.', 8000);
+      }
+      if (doc && doc.handled) return;
+      if (doc) location.href = P.urlFor(doc);
+      else if (onFail) onFail();
     },
 
     /* Opent een bestand dat het hoofdproces heeft ingelezen. Geeft true als de pagina wisselt. */
-    openFromDisk(f) {
+    openFromDisk(f, into, onFail) {
       if (!f.ok) {
         P.toast('Kan “' + f.name + '” niet openen: ' + f.message + '.', 7000);
         return false;
+      }
+      if (f.foreign) {
+        P.files.convertAndOpen({ name: f.name, bytes: f.bytes, path: f.path }, into, onFail);
+        return true;
       }
       const payload = parsePayload(f.text);
       if (!payload) {
         P.toast('“' + f.name + '” is geen geldig Pillar-bestand.', 6000);
         return false;
+      }
+      if (into && payload.type !== into) {
+        P.files.convertAndOpen({ name: f.name, text: f.text }, into, onFail);
+        return true;
       }
       /* Staat dit bestand al in de lijst, dan gaat hetzelfde document open; openDoc haalt de versie van schijf erbij. */
       let doc = f.docId ? P.store.get(f.docId) : null;
@@ -589,7 +692,14 @@
     /* Het bestand waarmee de app is gestart (dubbelklik in de Verkenner), als dat er is. */
     openPending() {
       const f = D && D.takePending();
-      return !!f && P.files.openFromDisk(f);
+      if (!f) return false;
+      /* Mislukt het omzetten, dan komt de startpagina alsnog in beeld, met de melding erbij. */
+      const failed = () => {
+        const n = document.querySelector('.toast');
+        if (n && n.textContent) P.flash(n.textContent);
+        location.replace('index.html');
+      };
+      return P.files.openFromDisk(f, null, failed);
     },
 
     /* Opslaan als…: de gebruiker kiest een plek; daarna hoort het document bij dat bestand. */
@@ -896,11 +1006,11 @@
     });
     title.addEventListener('keydown', (e) => e.key === 'Enter' && title.blur());
     const menus = P.el('nav', { class: 'ab-menus' });
-    for (const m of opts.menus || []) {
+    (opts.menus || []).forEach((m, i) => {
       const b = P.el('button', { type: 'button', class: 'ab-menu-btn', text: m.label });
-      P.attachMenu(b, m.items);
+      P.attachMenu(b, i === 0 && opts.file ? () => withExtras(typeof m.items === 'function' ? m.items() : m.items) : m.items);
       menus.append(b);
-    }
+    });
     const actions = P.el('div', { class: 'ab-actions' });
     const buttons = (opts.actions || []).slice();
     if (D && opts.file) buttons.unshift({ label: 'Opslaan', icon: 'save', title: 'Opslaan als bestand op je pc (Ctrl+S)', onClick: () => opts.file.save(false) });
@@ -920,6 +1030,8 @@
       P.el('span', { class: 'spacer' }),
       actions
     );
+    /* Een melding die de vorige pagina heeft klaargezet, bijvoorbeeld na het importeren van een bestand. */
+    setTimeout(P.showFlash, 0);
     return { titleInput: title };
   };
 
@@ -942,10 +1054,18 @@
         else window.print();
       });
     }
-    return {
+    const withDoc = (fn) => () => {
+      flush();
+      P.withFormats().then((F) => F[fn](doc, flush), () => P.toast('De omzetters konden niet worden geladen.'));
+    };
+    common = {
       save,
       newDoc: { label: 'Nieuw', icon: 'file', kbd: D && 'Ctrl+N', action: newDoc },
-      openPillar: { label: D ? 'Openen…' : 'Pillar-bestand openen…', icon: 'folder', kbd: D && 'Ctrl+O', action: () => P.files.open() },
+      openPillar: { label: 'Openen…', icon: 'folder', kbd: D && 'Ctrl+O', action: () => P.files.open() },
+      /* Deze drie zet mountAppBar zelf in het Bestand-menu van elke app. */
+      importAny: { label: 'Importeren uit ander bestand…', icon: 'upload', action: () => P.files.open(doc.type) },
+      exportAs: { label: 'Exporteren als ander bestandstype…', icon: 'download', action: withDoc('exportDialog') },
+      openIn: { label: 'Openen in andere app…', icon: 'grid', action: withDoc('openInDialog') },
       savePillar: D
         ? { label: 'Opslaan', icon: 'save', kbd: 'Ctrl+S', action: () => save(false) }
         : {
@@ -968,5 +1088,24 @@
       },
       toHub: { label: 'Alle bestanden', icon: 'grid', action: () => (location.href = 'index.html') },
     };
+    return common;
   };
+
+  /* Voegt Importeren, Exporteren als en Openen in andere app toe aan het Bestand-menu van een app. */
+  let common = null;
+  function withExtras(items) {
+    const out = items.filter((it) => it != null && it !== false);
+    if (!common || out.includes(common.importAny)) return out;
+    const after = (refs, item) => {
+      const at = Math.max(...refs.map((r) => out.indexOf(r)));
+      if (at >= 0) out.splice(at + 1, 0, item);
+      return at >= 0;
+    };
+    after([common.openPillar, common.newDoc], common.importAny);
+    after([common.pdf, common.saveAs, common.savePillar].filter(Boolean), common.exportAs);
+    const hub = out.indexOf(common.toHub);
+    if (hub >= 0) out.splice(hub > 0 && out[hub - 1] === '-' ? hub - 1 : hub, 0, '-', common.openIn);
+    else out.push('-', common.openIn);
+    return out;
+  }
 })();

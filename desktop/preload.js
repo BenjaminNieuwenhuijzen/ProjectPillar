@@ -5,6 +5,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const listeners = [];
 ipcRenderer.on('library:changed', () => listeners.forEach((fn) => fn()));
+const mailListeners = [];
+ipcRenderer.on('mail:event', (e, payload) => mailListeners.forEach((fn) => fn(payload)));
 
 contextBridge.exposeInMainWorld('pillarDesktop', {
   platform: process.platform,
@@ -30,9 +32,17 @@ contextBridge.exposeInMainWorld('pillarDesktop', {
   unlink: (docId) => ipcRenderer.sendSync('file:unlink', docId),
   write: (docId, text, force) => ipcRenderer.invoke('file:write', docId, text, force === true),
   writeSync: (docId, text) => ipcRenderer.sendSync('file:write-sync', docId, text),
-  open: () => ipcRenderer.invoke('file:open'),
+  open: (title) => ipcRenderer.invoke('file:open', title),
   pickSave: (docId, name) => ipcRenderer.invoke('file:pick-save', docId, name),
   exportFile: (name, data) => ipcRenderer.invoke('file:export', name, data),
   exportPdf: (name) => ipcRenderer.invoke('file:export-pdf', name),
   reveal: (docId) => ipcRenderer.invoke('file:reveal', docId),
+
+  /* Pillar Mail: alle aanvragen lopen via één kanaal naar desktop/mail.js; meldingen komen via onEvent terug. */
+  mail: {
+    call: (method, params) => ipcRenderer.invoke('mail:call', method, params),
+    onEvent: (fn) => {
+      mailListeners.push(fn);
+    },
+  },
 });

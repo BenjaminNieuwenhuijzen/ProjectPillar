@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Mail</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/mail.css">
+</head>
+<body class="app app-mail">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="ml" id="mail" hidden>
+    <nav class="ml-side" id="side" aria-label="Accounts en mappen"></nav>
+
+    <section class="ml-list" aria-label="Berichten">
+      <div class="ml-list-head">
+        <h1 id="list-title"></h1>
+        <span class="ml-list-count" id="list-count"></span>
+        <span class="spacer"></span>
+        <div class="ml-seg" role="group" aria-label="Filter">
+          <button type="button" id="f-all" class="on" aria-pressed="true">Alles</button>
+          <button type="button" id="f-unread" aria-pressed="false">Ongelezen</button>
+        </div>
+      </div>
+      <div class="ml-banner" id="list-banner" hidden></div>
+      <div class="ml-rows" id="rows" tabindex="0" role="listbox" aria-label="Berichtenlijst"></div>
+    </section>
+
+    <main class="ml-read" id="reader" aria-label="Leesvenster"></main>
+  </div>
+
+  <main class="ml-welcome" id="welcome" hidden></main>
+
+  <footer class="statusbar" id="statusbar">
+    <span id="st-conn"></span>
+    <span class="spacer"></span>
+    <span id="st-count"></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/mailutil.js"></script>
+  <script src="js/mail.js"></script>
+</body>
+</html>

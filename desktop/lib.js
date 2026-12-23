@@ -11,9 +11,41 @@ const FILTERS = {
   pillar: 'Pillar-bestand',
   html: 'Webpagina',
   doc: 'Word-document',
+  docx: 'Word-document',
+  odt: 'OpenDocument-tekst',
+  rtf: 'RTF-document',
+  md: 'Markdown-bestand',
   txt: 'Tekstbestand',
   csv: 'CSV-bestand',
+  tsv: 'Tekst met tabs',
+  xlsx: 'Excel-werkmap',
+  ods: 'OpenDocument-spreadsheet',
+  pptx: 'PowerPoint-presentatie',
+  odp: 'OpenDocument-presentatie',
   pdf: 'PDF-document',
+  png: 'PNG-afbeelding',
+  svg: 'SVG-afbeelding',
+  ics: 'Agendabestand',
+  vcf: 'Visitekaartje',
+  xml: 'XML-bestand',
+  json: 'JSON-bestand',
+  eml: 'E-mailbericht',
+  pillarantwoord: 'Antwoord op een Pillar-formulier',
+};
+
+/* De apps van Pillar; elke app heeft een eigen pagina, snelkoppeling en pictogram. */
+const APPS = {
+  write: 'Write', sheets: 'Sheets', slides: 'Slides', notes: 'Notes', agenda: 'Agenda',
+  base: 'Base', draw: 'Draw', project: 'Project', forms: 'Forms', mail: 'Mail',
+};
+
+/* Bestanden die Pillar kan openen en omzetten; gebruikt voor het Openen-venster. De installer
+   (build/installer.nsh) zet Pillar bij dezelfde extensies in "Openen met". */
+const OPENABLE = {
+  Documenten: ['docx', 'doc', 'dotx', 'dot', 'odt', 'rtf', 'txt', 'md', 'html', 'htm'],
+  Spreadsheets: ['xlsx', 'xls', 'xlsm', 'xltx', 'ods', 'csv', 'tsv'],
+  Presentaties: ['pptx', 'ppt', 'ppsx', 'pps', 'potx', 'odp'],
+  Overig: ['ics', 'vcf', 'eml', 'json', 'xml', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'pillarantwoord'],
 };
 
 const MIME = {
@@ -67,6 +99,12 @@ function appUrl(url) {
 }
 const isAppUrl = (url) => !!appUrl(url);
 
+/* De sprekersweergave van Slides: pillar://app/slides.html?presenter=<document-id>. */
+function isPresenterUrl(url) {
+  const u = appUrl(url);
+  return !!u && u.pathname === '/slides.html' && validId(u.searchParams.get('presenter'));
+}
+
 /* Zet een pillar://-adres om naar een bestand binnen de app, of null als het daar niet hoort. */
 function resolveAsset(root, url) {
   const u = appUrl(url);
@@ -82,15 +120,43 @@ function resolveAsset(root, url) {
   return { file: path.join(root, rel), type: MIME[extOf(rel)] };
 }
 
-/* Haalt de .pillar-bestanden uit de opdrachtregel (dubbelklik in de Verkenner, "Openen met"). */
+/* Haalt de bestanden uit de opdrachtregel (dubbelklik in de Verkenner, "Openen met"). Elk bestaand
+   bestand telt: een .pillar-bestand gaat open zoals het is, een ander bestand wordt omgezet.
+   Mappen en de eigen onderdelen van de app (bij starten vanuit de broncode) doen niet mee. */
 function fileArgs(argv, cwd, exists) {
   const out = [];
   for (const arg of (argv || []).slice(1)) {
-    if (typeof arg !== 'string' || arg.startsWith('-') || extOf(arg) !== 'pillar') continue;
+    if (typeof arg !== 'string' || !arg || arg.startsWith('-') || !extOf(arg) || /^(asar|js|exe)$/.test(extOf(arg))) continue;
     const full = path.resolve(cwd || '.', arg);
     if (exists(full) && !out.some((f) => samePath(f, full))) out.push(full);
   }
   return out;
+}
+
+/* De app waarmee Pillar is gestart: `--app=write` uit een snelkoppeling in het startmenu. */
+function appArg(argv) {
+  for (const arg of (argv || []).slice(1)) {
+    const m = typeof arg === 'string' && /^--app=([a-z]+)$/.exec(arg);
+    if (m && Object.prototype.hasOwnProperty.call(APPS, m[1])) return m[1];
+  }
+  return null;
+}
+
+/* Bij welke app hoort een pagina? '/write.html' → 'write'; de startpagina en onbekende pagina's → null. */
+function appOfPage(pathname) {
+  const m = /^\/([a-z]+)\.html$/.exec(String(pathname || ''));
+  return m && Object.prototype.hasOwnProperty.call(APPS, m[1]) ? m[1] : null;
+}
+
+/* De filters van het Openen-venster. */
+function openFilters() {
+  const all = ['pillar', ...Object.values(OPENABLE).flat()];
+  return [
+    { name: 'Alle ondersteunde bestanden', extensions: all },
+    { name: 'Pillar-bestand', extensions: ['pillar'] },
+    ...Object.keys(OPENABLE).map((name) => ({ name, extensions: OPENABLE[name] })),
+    { name: 'Alle bestanden', extensions: ['*'] },
+  ];
 }
 
 /* Foutmelding in gewone taal voor de meest voorkomende schijffouten. */
@@ -107,4 +173,7 @@ function explain(err) {
   }
 }
 
-module.exports = { validId, kvFile, pathKey, samePath, extOf, withExt, cleanName, filterFor, appUrl, isAppUrl, resolveAsset, fileArgs, explain };
+module.exports = {
+  APPS, OPENABLE, validId, kvFile, pathKey, samePath, extOf, withExt, cleanName, filterFor, appUrl, isAppUrl, resolveAsset,
+  fileArgs, appArg, appOfPage, openFilters, isPresenterUrl, explain,
+};

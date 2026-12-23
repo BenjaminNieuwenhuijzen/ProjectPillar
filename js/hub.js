@@ -11,31 +11,34 @@
     return;
   }
   if (D) {
+    /* In de Windows-app zelf heeft de koppeling naar de installer geen zin. */
+    const win = document.getElementById('btn-windows');
+    if (win) win.remove();
     document.title = 'Pillar';
-    document.querySelector('.badge').textContent = 'Desktop-app · V1';
+    document.querySelector('.badge').textContent = 'Windows-app · V2';
     document.querySelector('.hero p').textContent =
-      'Schrijf, reken, presenteer, plan en teken op je eigen pc, zonder account. Kies Opslaan om een bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
+      'Schrijf, reken, presenteer, plan, mail en teken op je eigen pc, zonder account. Open je bestanden van Word, Excel en PowerPoint, of kies Opslaan om een Pillar-bestand op je schijf te zetten; daarna bewaart Pillar elke wijziging vanzelf in dat bestand.';
     document.querySelector('.hub-foot span').textContent =
-      'Pillar V1. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
+      'Pillar V2. Bestanden die je nog niet hebt opgeslagen, bewaart Pillar zelf op deze pc tot je ze verwijdert.';
   }
 
   /* De eerste drie zijn de grote zuilen; de rest staat compact op de tweede rij. */
   const APPS = [
     {
       type: 'write', kind: 'Documenten',
-      desc: 'Brieven, verslagen en notities met koppen, lijsten, tabellen en afbeeldingen.',
+      desc: 'Brieven en verslagen met pagina’s, kop- en voetteksten, een inhoudsopgave en opmerkingen. Opent en bewaart Word-bestanden.',
       newLabel: 'Nieuw document',
       templates: [['brief', 'Brief'], ['notulen', 'Notulen'], ['verslag', 'Verslag']],
     },
     {
       type: 'sheets', kind: 'Spreadsheets',
-      desc: 'Rekenbladen met formules, opmaak, meerdere bladen en import en export van CSV.',
+      desc: 'Rekenbladen met formules, grafieken, filters en voorwaardelijke opmaak. Opent en bewaart Excel-bestanden.',
       newLabel: 'Nieuwe spreadsheet',
       templates: [['begroting', 'Begroting'], ['urenstaat', 'Urenstaat'], ['factuur', 'Factuur']],
     },
     {
       type: 'slides', kind: 'Presentaties',
-      desc: 'Dia’s met tekst, vormen en afbeeldingen, thema’s en een presentatiemodus.',
+      desc: 'Dia’s met thema’s, tabellen, grafieken, overgangen en een sprekersweergave. Opent en bewaart PowerPoint-bestanden.',
       newLabel: 'Nieuwe presentatie',
       templates: [['pitch', 'Pitch'], ['update', 'Projectupdate']],
     },
@@ -63,8 +66,26 @@
       newLabel: 'Nieuwe tekening',
       templates: [['stroomschema', 'Stroomschema'], ['organogram', 'Organogram'], ['poster', 'Poster']],
     },
+    {
+      type: 'project', kind: 'Planning', small: true,
+      desc: 'Projecten met taken, afhankelijkheden, mijlpalen en een Gantt-diagram.',
+      newLabel: 'Nieuw project',
+      templates: [['verhuizing', 'Verhuizing'], ['lancering', 'Productlancering'], ['verbouwing', 'Verbouwing']],
+    },
+    {
+      type: 'forms', kind: 'Formulieren en enquêtes', small: true,
+      desc: 'Formulieren maken, laten invullen en de antwoorden in één overzicht bekijken.',
+      newLabel: 'Nieuw formulier',
+      templates: [['aanmelding', 'Aanmelding'], ['tevredenheid', 'Tevredenheid'], ['quiz', 'Quiz']],
+    },
+    {
+      type: 'mail', kind: 'E-mail', small: true,
+      desc: 'Je e-mail lezen, schrijven en ordenen, met je eigen account via IMAP en SMTP.',
+      newLabel: 'Mail openen',
+      templates: [],
+    },
   ];
-  const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen'];
+  const COUNT = ['Eén zuil', 'Twee zuilen', 'Drie zuilen', 'Vier zuilen', 'Vijf zuilen', 'Zes zuilen', 'Zeven zuilen', 'Acht zuilen', 'Negen zuilen', 'Tien zuilen', 'Elf zuilen', 'Twaalf zuilen'];
   document.getElementById('hero-count').textContent = (COUNT[APPS.length - 1] || APPS.length + ' zuilen') + '.';
 
   document.getElementById('brand-mark').innerHTML = P.logo();
@@ -82,11 +103,12 @@
           el('div', { class: 'pillar-icon', html: P.icon(app.icon) }),
           el('h2', null, el('small', { text: a.kind }), 'Pillar ' + app.name),
           el('p', { text: a.desc }),
-          el('a', { class: 'btn primary', href: app.page, html: P.icon('plus') }, a.newLabel),
-          el('div', { class: 'tpl-head', text: 'Of begin met een sjabloon' }),
-          el('div', { class: 'tpl-list' },
-            a.templates.map(([key, label]) => el('a', { class: 'tpl', href: app.page + '?template=' + key, text: label }))
-          )
+          el('a', { class: 'btn primary', href: app.page, html: P.icon(app.single ? app.icon : 'plus') }, a.newLabel),
+          a.templates.length ? el('div', { class: 'tpl-head', text: 'Of begin met een sjabloon' }) : null,
+          a.templates.length
+            ? el('div', { class: 'tpl-list' },
+              a.templates.map(([key, label]) => el('a', { class: 'tpl', href: app.page + '?template=' + key, text: label })))
+            : null
         ),
         el('div', { class: 'pillar-base' })
       )
@@ -99,7 +121,7 @@
   const search = document.getElementById('q');
   let filter = 'all';
 
-  for (const [key, label] of [['all', 'Alles'], ...APPS.map((a) => [a.type, P.APPS[a.type].name])]) {
+  for (const [key, label] of [['all', 'Alles'], ...APPS.filter((a) => !P.APPS[a.type].single).map((a) => [a.type, P.APPS[a.type].name])]) {
     filters.append(
       el('button', {
         type: 'button', class: 'chip' + (key === 'all' ? ' on' : ''), text: label, 'data-key': key, 'aria-pressed': String(key === 'all'),
@@ -222,6 +244,30 @@
   }
 
   document.getElementById('btn-open').addEventListener('click', () => P.files.open());
+
+  /* Een bestand op de startpagina loslaten opent het, wat voor bestand het ook is. */
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth++;
+    document.body.classList.add('dropping');
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) document.body.classList.remove('dropping');
+  });
+  window.addEventListener('dragover', (e) => hasFiles(e) && e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove('dropping');
+    const file = e.dataTransfer.files[0];
+    if (file) P.files.openPicked(file);
+  });
+  P.showFlash();
   if (D) {
     D.onLibraryChanged(render);
     document.addEventListener('keydown', (e) => {

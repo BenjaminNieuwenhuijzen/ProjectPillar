@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Forms</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body class="app app-forms">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formulier">
+    <div class="fm-tabs" role="tablist" aria-label="Weergave">
+      <button class="fm-tab on" type="button" role="tab" data-view="build" aria-selected="true"><i data-icon="edit"></i>Vragen</button>
+      <button class="fm-tab" type="button" role="tab" data-view="fill" aria-selected="false"><i data-icon="form"></i>Invullen</button>
+      <button class="fm-tab" type="button" role="tab" data-view="results" aria-selected="false"><i data-icon="chart"></i>Antwoorden<span class="fm-badge" id="tab-count">0</span></button>
+    </div>
+    <span class="tb-sep"></span>
+
+    <div class="fm-tools" id="tools-build">
+      <button class="tb-btn" type="button" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
+      <button class="tb-btn" type="button" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
+      <span class="tb-sep"></span>
+      <button class="tb-btn txt" type="button" id="btn-add" title="Vraag toevoegen onder de gekozen vraag"><i data-icon="plus"></i>Vraag<i data-icon="chevronDown"></i></button>
+      <button class="tb-btn txt" type="button" id="btn-section" title="Sectiekop toevoegen"><i data-icon="hr"></i>Sectie</button>
+      <button class="tb-btn txt" type="button" id="btn-note" title="Toelichting met tekst of een afbeelding toevoegen"><i data-icon="text"></i>Toelichting</button>
+      <span class="tb-sep"></span>
+      <button class="tb-btn txt" type="button" id="btn-settings" title="Bedanktekst, kleur, voortgangsbalk en quizmodus"><i data-icon="settings"></i>Instellingen</button>
+    </div>
+
+    <div class="fm-tools" id="tools-fill" hidden>
+      <button class="tb-btn txt" type="button" id="btn-restart" title="Alle antwoorden in dit scherm wissen"><i data-icon="refresh"></i>Opnieuw beginnen</button>
+      <button class="tb-btn txt" type="button" id="btn-kiosk" title="Schermvullend invullen; na elk antwoord staat een leeg formulier klaar"><i data-icon="play"></i>Kioskmodus</button>
+    </div>
+
+    <div class="fm-tools" id="tools-results" hidden>
+      <div class="fm-seg" role="tablist" aria-label="Antwoorden tonen als">
+        <button type="button" class="on" data-sub="summary">Samenvatting</button>
+        <button type="button" data-sub="single">Per antwoord</button>
+        <button type="button" data-sub="table">Tabel</button>
+      </div>
+      <span class="tb-sep"></span>
+      <button class="tb-btn txt" type="button" id="btn-filter" title="Alleen antwoorden met een bepaald antwoord op één vraag tonen"><i data-icon="filter"></i><span id="lbl-filter">Filter</span></button>
+      <span class="tb-sep"></span>
+      <button class="tb-btn txt" type="button" id="btn-import" title="Antwoordbestanden (.pillarantwoord) inlezen"><i data-icon="upload"></i>Importeren</button>
+      <button class="tb-btn txt" type="button" id="btn-paste" title="Antwoorden plakken uit een e-mail"><i data-icon="mail"></i>Plakken</button>
+      <button class="tb-btn txt" type="button" id="btn-csv" title="Alle antwoorden als CSV-bestand"><i data-icon="download"></i>CSV</button>
+    </div>
+  </div>
+
+  <main class="fm-main" id="workspace">
+    <section class="fm-view" id="view-build" aria-label="Vragen">
+      <div class="fm-col" id="build"></div>
+    </section>
+    <section class="fm-view" id="view-fill" aria-label="Invullen" hidden>
+      <div class="fm-col"><div id="fill"></div></div>
+    </section>
+    <section class="fm-view" id="view-results" aria-label="Antwoorden" hidden>
+      <div class="fm-col wide" id="results"></div>
+    </section>
+  </main>
+
+  <div class="fm-kiosk" id="kiosk" hidden>
+    <button class="btn fm-kiosk-close" type="button" id="btn-kiosk-close"><i data-icon="x"></i>Kioskmodus sluiten</button>
+    <div class="fm-col"><div id="kiosk-fill"></div></div>
+  </div>
+
+  <div class="fm-print" id="print-area"></div>
+
+  <footer class="statusbar">
+    <span id="st-questions"></span>
+    <span id="st-responses"></span>
+    <span id="st-mode"></span>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/neutral.js"></script>
+  <script src="js/survey.js"></script>
+  <script src="js/neutral-forms.js"></script>
+  <script src="js/forms.js"></script>
+</body>
+</html>

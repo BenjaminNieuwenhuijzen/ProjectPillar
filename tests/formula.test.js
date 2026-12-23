@@ -218,3 +218,153 @@ test('verwijzingen aanpassen bij invoegen en verwijderen', () => {
 test('blad hernoemen', () => {
   assert.equal(F.renameSheet('=Blad2!A1+Blad1!A1', 'Blad2', 'Kosten 2027'), "='Kosten 2027'!A1+Blad1!A1");
 });
+
+/* ---------- Uitbreiding: meer functies ---------- */
+const near = (actual, expected, eps = 1e-6) => assert.ok(Math.abs(actual - expected) < eps, actual + ' ≈ ' + expected);
+const DATA = { A1: 'Huur', B1: '2026', C1: '700', A2: 'Gas', B2: '2026', C2: '120', A3: 'Huur', B3: '2027', C3: '750', A4: 'Gas', B4: '2027', C4: '140' };
+
+test('voorwaardelijk optellen en tellen met meer criteria', () => {
+  assert.equal(calc('=SOMMEN.ALS(C1:C4;A1:A4;"Huur")', DATA), 1450);
+  assert.equal(calc('=SOMMEN.ALS(C1:C4;A1:A4;"Huur";B1:B4;2027)', DATA), 750);
+  assert.equal(calc('=SUMIFS(C1:C4;A1:A4;"Gas";C1:C4;">130")', DATA), 140);
+  assert.equal(calc('=AANTALLEN.ALS(A1:A4;"Huur";B1:B4;">2026")', DATA), 1);
+  assert.equal(calc('=GEMIDDELDEN.ALS(C1:C4;A1:A4;"Gas")', DATA), 130);
+  assert.equal(calc('=MAX.ALS.VOORWAARDEN(C1:C4;B1:B4;2026)', DATA), 700);
+  assert.equal(calc('=MIN.ALS.VOORWAARDEN(C1:C4;B1:B4;2027)', DATA), 140);
+  assert.equal(calc('=GEMIDDELDEN.ALS(C1:C4;A1:A4;"Water")', DATA), '#DEEL/0!');
+});
+
+test('statistiek', () => {
+  const N = { A1: '1', A2: '2', A3: '2', A4: '3', A5: '7', B1: '2', B2: '4', B3: '4', B4: '6', B5: '14' };
+  assert.equal(calc('=SOMPRODUCT(A1:A5;B1:B5)', N), 2 + 8 + 8 + 18 + 98);
+  assert.equal(calc('=KWADRATENSOM(A1:A3)', N), 9);
+  assert.equal(calc('=MODUS(A1:A5)', N), 2);
+  near(calc('=VAR(A1:A5)', N), 5.5);
+  near(calc('=VAR.P(A1:A5)', N), 4.4);
+  near(calc('=STDEV.P(A1:A5)', N), Math.sqrt(4.4));
+  assert.equal(calc('=GROOTSTE(A1:A5;2)', N), 3);
+  assert.equal(calc('=KLEINSTE(A1:A5;1)', N), 1);
+  assert.equal(calc('=RANG(3;A1:A5)', N), 2);
+  assert.equal(calc('=RANG(3;A1:A5;1)', N), 4);
+  assert.equal(calc('=PERCENTIEL(A1:A5;0,5)', N), 2);
+  assert.equal(calc('=KWARTIEL(A1:A5;3)', N), 3);
+  near(calc('=CORRELATIE(A1:A5;B1:B5)', N), 1);
+  assert.equal(calc('=GROOTSTE(A1:A5;9)', N), '#GETAL!');
+});
+
+test('afronden en rekenen', () => {
+  assert.equal(calc('=AFRONDEN.N.VEELVOUD(17;5)'), 15);
+  assert.equal(calc('=AFRONDEN.BOVEN(12,1;5)'), 15);
+  assert.equal(calc('=AFRONDEN.BENEDEN(12,9;5)'), 10);
+  assert.equal(calc('=GEHEEL(7,9)'), 7);
+  assert.equal(calc('=TRUNC(-7,9)'), -7);
+  assert.equal(calc('=EVEN(3)'), 4);
+  assert.equal(calc('=ONEVEN(4)'), 5);
+  assert.equal(calc('=POS.NEG(-3)'), -1);
+  assert.equal(calc('=QUOTIENT(17;5)'), 3);
+  assert.equal(calc('=FACULTEIT(5)'), 120);
+  assert.equal(calc('=COMBINATIES(5;2)'), 10);
+  assert.equal(calc('=GGD(12;18)'), 6);
+  assert.equal(calc('=KGV(4;6)'), 12);
+  near(calc('=LN(EXP(2))'), 2);
+  assert.equal(calc('=LOG(1000)'), 3);
+  near(calc('=LOG(8;2)'), 3);
+  near(calc('=SIN(RADIALEN(90))'), 1);
+  near(calc('=GRADEN(PI())'), 180);
+  near(calc('=BOOGTAN2(1;1)'), Math.PI / 4);
+  assert.equal(calc('=LN(0)'), '#GETAL!');
+  assert.equal(calc('=FACULTEIT(-1)'), '#GETAL!');
+});
+
+test('tekstfuncties', () => {
+  assert.equal(calc('=HERHALING("ab";3)'), 'ababab');
+  assert.equal(calc('=VIND.SPEC("HUUR";"De huur")'), 4);
+  assert.equal(calc('=VIND.SPEC("x";"De huur")'), '#WAARDE!');
+  assert.equal(calc('=VERVANGEN("abcdef";2;3;"XY")'), 'aXYef');
+  assert.equal(calc('=GELIJK("a";"A")'), false);
+  assert.equal(calc('=GELIJK("a";"a")'), true);
+  assert.equal(calc('=TEKEN(65)&CODE("a")'), 'A97');
+  assert.equal(calc('=TEKST(1234,5;"#.##0,00")'), '1.234,50');
+  assert.equal(calc('=TEKST(0,256;"0,0%")'), '25,6%');
+  assert.equal(calc('=TEKST(5;"000")'), '005');
+  assert.equal(calc('=TEKST(DATUM(2027;3;5);"dd-mm-jjjj")'), '05-03-2027');
+  assert.equal(calc('=TEKST(DATUM(2027;3;5);"dddd d mmmm jjjj")'), 'vrijdag 5 maart 2027');
+  assert.equal(calc('=TEKST(0,5;"uu:mm")'), '12:00');
+});
+
+test('logica en opzoeken', () => {
+  assert.equal(calc('=ALS.VOORWAARDEN(A1>=8;"goed";A1>=6;"voldoende";WAAR;"onvoldoende")', { A1: '6,5' }), 'voldoende');
+  assert.equal(calc('=ALS.VOORWAARDEN(A1>9;"top")', { A1: '5' }), '#N/B');
+  assert.equal(calc('=SCHAKELEN(A1;1;"een";3;"drie";"anders")', { A1: '3' }), 'drie');
+  assert.equal(calc('=SCHAKELEN(A1;1;"een";"anders")', { A1: '7' }), 'anders');
+  assert.equal(calc('=ALS.NB(VERT.ZOEKEN("x";A1:B2;2;ONWAAR);"geen")', { A1: 'a', B1: '1' }), 'geen');
+  assert.equal(calc('=ISNB(NB())'), true);
+  assert.equal(calc('=KIEZEN(2;"a";"b";"c")'), 'b');
+  assert.equal(calc('=KIEZEN(5;"a";"b")'), '#WAARDE!');
+  assert.equal(calc('=EX.OF(WAAR;ONWAAR)'), true);
+  assert.equal(calc('=EX.OF(WAAR;WAAR)'), false);
+  assert.equal(calc('=IS.EVEN(4)&IS.ONEVEN(4)'), 'WAARONWAAR');
+  assert.equal(calc('=HORIZ.ZOEKEN("mrt";A1:C2;2;ONWAAR)', { A1: 'jan', B1: 'feb', C1: 'mrt', A2: '10', B2: '20', C2: '30' }), 30);
+  assert.equal(calc('=RIJEN(A1:C4)*KOLOMMEN(A1:C4)'), 12);
+  assert.equal(calc('=RIJ(B7)+KOLOM(B7)'), 9);
+  // alleen de gekozen tak wordt uitgerekend
+  assert.equal(calc('=ALS.VOORWAARDEN(WAAR;1;WAAR;1/0)'), 1);
+});
+
+test('datums en tijden', () => {
+  assert.equal(calc('=ISO.WEEKNUMMER(DATUM(2027;1;4))'), 1);
+  assert.equal(calc('=ISO.WEEKNUMMER(DATUM(2027;1;3))'), 53);
+  assert.equal(calc('=WEEKNUMMER(DATUM(2027;1;1))'), 1);
+  assert.equal(calc('=NETTO.WERKDAGEN(DATUM(2027;3;1);DATUM(2027;3;12))'), 10);
+  assert.equal(calc('=NETTO.WERKDAGEN(DATUM(2027;3;1);DATUM(2027;3;12);A1)', { A1: '=DATUM(2027;3;3)' }), 9);
+  assert.equal(calc('=WERKDAG(DATUM(2027;3;5);1)=DATUM(2027;3;8)'), true);
+  assert.equal(calc('=ZELFDE.DAG(DATUM(2027;1;31);1)=DATUM(2027;2;28)'), true);
+  assert.equal(calc('=LAATSTE.DAG(DATUM(2028;2;10);0)=DATUM(2028;2;29)'), true);
+  assert.equal(calc('=DATUMVERSCHIL(DATUM(2020;5;17);DATUM(2027;5;16);"Y")'), 6);
+  assert.equal(calc('=DATUMVERSCHIL(DATUM(2027;1;1);DATUM(2027;3;15);"M")'), 2);
+  assert.equal(calc('=DATUMVERSCHIL(DATUM(2027;1;1);DATUM(2027;3;15);"D")'), 73);
+  near(calc('=TIJD(9;30;0)'), 9.5 / 24);
+  assert.equal(calc('=UUR(TIJD(9;30;15))&":"&MINUUT(TIJD(9;30;15))&":"&SECONDE(TIJD(9;30;15))'), '9:30:15');
+  assert.equal(calc('=UUR(A1)', { A1: '14:45' }), 14);
+});
+
+test('tijd en datum met tijd als invoer en notatie', () => {
+  assert.equal(F.parseLiteral('9:30').fmt, 'time');
+  near(F.parseLiteral('9:30').v, 9.5 / 24, 1e-12);
+  near(F.parseLiteral('23:59:30').v, (23 * 3600 + 59 * 60 + 30) / 86400);
+  assert.equal(F.parseLiteral('25:00').v, '25:00');
+  const dt = F.parseLiteral('05-03-2027 14:30');
+  assert.equal(dt.fmt, 'datetime');
+  assert.equal(F.format(dt.v, 'datetime'), '05-03-2027 14:30');
+  assert.equal(F.format(0.5, 'time'), '12:00');
+  assert.equal(F.format((9 * 3600 + 5 * 60 + 7) / 86400, 'time'), '09:05:07');
+  near(calc('=A2-A1', { A1: '9:00', A2: '17:30' }), 8.5 / 24, 1e-12);
+});
+
+test('financiële functies', () => {
+  near(calc('=BET(5%/12;60;10000)'), -188.7123364, 1e-6);
+  near(calc('=BET(0;10;1000)'), -100);
+  near(calc('=TW(5%;10;-100)'), 1257.789254, 1e-5);
+  near(calc('=HW(5%;10;-100)'), 772.1734929, 1e-5);
+  near(calc('=NPER(5%/12;-188,7123364;10000)'), 60, 1e-4);
+  near(calc('=RENTE(60;-188,7123364;10000)*12'), 0.05, 1e-6);
+  near(calc('=IBET(5%/12;1;60;10000)'), -41.6666667, 1e-6);
+  near(calc('=PBET(5%/12;1;60;10000)'), -147.0456698, 1e-6);
+  near(calc('=IBET(5%/12;1;60;10000)+PBET(5%/12;1;60;10000)'), calc('=BET(5%/12;60;10000)'));
+  near(calc('=NHW(10%;A1:A3)', { A1: '100', A2: '100', A3: '100' }), 248.6851991, 1e-6);
+  near(calc('=IR(A1:A4)', { A1: '-1000', A2: '400', A3: '400', A4: '400' }), 0.0970102, 1e-6);
+  assert.equal(calc('=IR(A1:A3)', { A1: '1', A2: '2', A3: '3' }), '#GETAL!');
+  assert.equal(calc('=LIN.AFSCHR(10000;1000;5)'), 1800);
+});
+
+test('Engelse en Nederlandse namen geven hetzelfde', () => {
+  const pairs = [
+    ['=IFS(1>2;"a";TRUE;"b")', '=ALS.VOORWAARDEN(1>2;"a";WAAR;"b")'], ['=MROUND(17;5)', '=AFRONDEN.N.VEELVOUD(17;5)'],
+    ['=EDATE(DATE(2027;1;31);1)', '=ZELFDE.DAG(DATUM(2027;1;31);1)'], ['=PMT(1%;12;1000)', '=BET(1%;12;1000)'],
+    ['=TEXT(1,5;"0,00")', '=TEKST(1,5;"0,00")'], ['=LARGE(A1:A3;1)', '=GROOTSTE(A1:A3;1)'],
+  ];
+  for (const [en, nl] of pairs) assert.deepEqual(calc(en, { A1: '4', A2: '9', A3: '2' }), calc(nl, { A1: '4', A2: '9', A3: '2' }), en);
+  for (const name of ['SUMIFS', 'IFS', 'SWITCH', 'PMT', 'TEXT', 'ISOWEEKNUM', 'HLOOKUP', 'NETWORKDAYS']) {
+    assert.ok(F.functionNames().includes(name), name + ' staat in de lijst met functies');
+  }
+});

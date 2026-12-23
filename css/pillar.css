@@ -182,3 +182,28 @@ dialog.dlg::backdrop { background: rgba(29, 28, 34, 0.4); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Vensters "Exporteren als…" en "Openen in andere app" */
+.fmt-list { max-height: min(52vh, 460px); overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.fmt-head { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.fmt-head:first-child { margin-top: 2px; }
+.fmt-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fmt-item {
+  display: flex; align-items: baseline; gap: 8px; padding: 9px 11px; text-align: left;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); cursor: pointer; font: inherit;
+}
+.fmt-item:hover { border-color: var(--ink-3); }
+.fmt-item.on { border-color: var(--app, var(--ink)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--app, var(--ink)) 30%, transparent); }
+.fmt-item strong { font-weight: 600; white-space: nowrap; }
+.fmt-item span { font-size: 12.5px; color: var(--ink-2); }
+.fmt-row.apps { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.fmt-item.app { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; }
+.fmt-app-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--app); color: #fff; margin-bottom: 4px; }
+.fmt-app-ico svg { width: 18px; height: 18px; }
+
+/* Een bestand boven de startpagina: laat zien dat loslaten het opent. */
+body.dropping::after {
+  content: 'Laat los om het bestand te openen'; position: fixed; inset: 12px; z-index: 50; display: grid; place-items: center;
+  border: 2px dashed var(--ink-3); border-radius: 18px; background: color-mix(in srgb, var(--stone-0) 88%, transparent);
+  font-size: 20px; font-weight: 600; color: var(--ink); pointer-events: none;
+}

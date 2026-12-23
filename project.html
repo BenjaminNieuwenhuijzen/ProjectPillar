@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pillar Project</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/pillar.css">
+  <link rel="stylesheet" href="css/project.css">
+</head>
+<body class="app app-project">
+  <header id="appbar" class="appbar"></header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Project">
+    <button class="tb-btn txt" type="button" id="btn-task" title="Nieuwe taak onder de gekozen taak (Insert)"><i data-icon="plus"></i>Taak</button>
+    <button class="tb-btn txt" type="button" id="btn-stone" title="Nieuwe mijlpaal: een moment zonder duur"><i data-icon="diamond"></i>Mijlpaal</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-outdent" title="Uitspringen (Alt+Shift+←)" aria-label="Uitspringen"><i data-icon="outdent"></i></button>
+    <button class="tb-btn" type="button" id="btn-indent" title="Inspringen: onder de taak erboven hangen (Alt+Shift+→)" aria-label="Inspringen"><i data-icon="indent"></i></button>
+    <button class="tb-btn" type="button" id="btn-up" title="Omhoog verplaatsen (Alt+Shift+↑)" aria-label="Omhoog verplaatsen"><i data-icon="arrowUp"></i></button>
+    <button class="tb-btn" type="button" id="btn-down" title="Omlaag verplaatsen (Alt+Shift+↓)" aria-label="Omlaag verplaatsen"><i data-icon="arrowDown"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-link" title="Gekozen taken koppelen: elke taak begint als de vorige klaar is" aria-label="Taken koppelen"><i data-icon="link"></i></button>
+    <button class="tb-btn" type="button" id="btn-unlink" title="Koppelingen van de gekozen taken verwijderen" aria-label="Taken ontkoppelen"><i data-icon="unlink"></i></button>
+    <button class="tb-btn" type="button" id="btn-info" title="Taakgegevens (dubbelklik op een taak)" aria-label="Taakgegevens"><i data-icon="edit"></i></button>
+    <button class="tb-btn" type="button" id="btn-del" title="Taak verwijderen" aria-label="Taak verwijderen"><i data-icon="trash"></i></button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" type="button" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><i data-icon="undo"></i></button>
+    <button class="tb-btn" type="button" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw"><i data-icon="redo"></i></button>
+    <span class="pj-grow"></span>
+    <div class="pj-only-gantt" id="gantt-tools">
+      <button class="tb-btn txt" type="button" id="btn-today" title="Naar vandaag in het diagram">Vandaag</button>
+      <select class="tb-select" id="zoom" title="Tijdschaal van het diagram" aria-label="Tijdschaal">
+        <option value="day">Dagen</option>
+        <option value="week">Weken</option>
+        <option value="month">Maanden</option>
+        <option value="quarter">Kwartalen</option>
+      </select>
+      <button class="tb-btn txt" type="button" id="btn-critical" title="Kritiek pad: de taken die de einddatum bepalen" aria-pressed="false"><i data-icon="flag"></i>Kritiek pad</button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="pj-tabs" role="tablist" aria-label="Weergave">
+      <button class="pj-tab" type="button" role="tab" data-view="gantt">Gantt</button>
+      <button class="pj-tab" type="button" role="tab" data-view="board">Bord</button>
+      <button class="pj-tab" type="button" role="tab" data-view="load">Middelen</button>
+      <button class="pj-tab" type="button" role="tab" data-view="calendar">Kalender</button>
+    </div>
+  </div>
+
+  <main class="pj" id="workspace">
+    <section class="pj-view pj-gantt" id="view-gantt" aria-label="Gantt-diagram">
+      <div class="pj-list" id="list" tabindex="0" aria-label="Takenlijst">
+        <table class="grid pj-grid" id="grid"></table>
+      </div>
+      <div class="pj-split" id="split" title="Sleep om de lijst breder of smaller te maken"></div>
+      <div class="pj-chart" id="chart" aria-label="Diagram">
+        <div class="pj-scale" id="scale"></div>
+        <div class="pj-bars" id="bars"></div>
+      </div>
+    </section>
+    <section class="pj-view pj-board" id="view-board" aria-label="Bord" hidden></section>
+    <section class="pj-view pj-load" id="view-load" aria-label="Middelen" hidden></section>
+    <section class="pj-view pj-cal" id="view-calendar" aria-label="Kalender" hidden></section>
+  </main>
+
+  <div class="print-pages" id="print" aria-hidden="true"></div>
+
+  <footer class="statusbar">
+    <span id="st-dates"></span>
+    <span id="st-days"></span>
+    <span id="st-pct"></span>
+    <span id="st-count"></span>
+    <span class="spacer"></span>
+    <button class="pj-warn" type="button" id="st-warn" hidden></button>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/neutral.js"></script>
+  <script src="js/neutral-project.js"></script>
+  <script src="js/project.js"></script>
+</body>
+</html>
